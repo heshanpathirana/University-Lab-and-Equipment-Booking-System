@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About | USJ Lab & Equipment Booking System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-md usj-navbar py-2">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <span class="brand-mark"><i class="bi bi-building-gear"></i></span>
+        <span>
+          <span class="d-block lh-sm">USJ Lab Booking</span>
+          <small class="fw-normal text-white-50 d-block" style="font-size: 0.72rem;">University of Sri Jayewardenepura</small>
+        </span>
+      </a>
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-3"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="publicNav">
+        <ul class="navbar-nav ms-auto align-items-md-center gap-1 gap-md-2 mt-3 mt-md-0">
+          <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="/login.html"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+          <li class="nav-item ms-md-1">
+            <a class="btn btn-sm btn-light fw-semibold px-3 py-2 w-100" href="/register.html">Student Register</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow-1 py-5">
+    <div class="container" style="max-width: 960px;">
+      <div class="surface-card p-4 p-md-5 mb-4">
+        <span class="role-badge role-badge-lecturer mb-3">University of Sri Jayewardenepura, Sri Lanka</span>
+        <h1 class="h3 fw-bold mb-3" style="color: var(--usj-navy);">
+          About the Lab &amp; Equipment Booking Management System
+        </h1>
+        <p class="text-muted mb-4">
+          This full-stack web application simplifies the reservation of university laboratories and the borrowing of laboratory equipment across departments. It replaces manual registers and scheduling sheets with a reliable, conflict-checked, database-backed system accessible from desktop computers and mobile phones.
+        </p>
+
+        <div class="row g-4 mt-1">
+          <div class="col-md-6">
+            <h2 class="h6 fw-bold mb-2" style="color: var(--usj-navy);"><i class="bi bi-bullseye me-2 text-primary"></i>System Objectives</h2>
+            <ul class="text-muted small ps-3 mb-0">
+              <li class="mb-2">Prevent overlapping approved laboratory reservations.</li>
+              <li class="mb-2">Track real-time equipment stock quantities and borrowing periods.</li>
+              <li class="mb-2">Enforce transparent administrator approval and rejection workflows.</li>
+              <li>Provide clear history, return tracking, and usage summaries.</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h2 class="h6 fw-bold mb-2" style="color: var(--usj-navy);"><i class="bi bi-shield-check me-2 text-success"></i>Security &amp; Architecture</h2>
+            <ul class="text-muted small ps-3 mb-0">
+              <li class="mb-2">Role-based access control enforced on the Express.js backend.</li>
+              <li class="mb-2">Passwords hashed securely with <code>bcrypt</code> before storage.</li>
+              <li class="mb-2">Parameterized SQL queries using <code>mysql2</code> connection pooling.</li>
+              <li>HTTP-only session cookies and server-side input validation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="surface-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Frontend</h3>
+            <p class="text-muted small mb-0">HTML5, CSS3, Vanilla JavaScript, Bootstrap 5, and Bootstrap Icons.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="surface-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Backend</h3>
+            <p class="text-muted small mb-0">Node.js and Express.js RESTful APIs with modular controllers, routes, and validators.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="surface-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Database</h3>
+            <p class="text-muted small mb-0">MySQL relational database (<code>university_lab_booking</code>) with foreign keys and indexes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="/login.html" class="btn btn-usj-primary px-4 me-2">Go to Login</a>
+        <a href="/register.html" class="btn btn-usj-outline px-4">Student Register</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="usj-footer mt-auto">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 text-center text-sm-start">
+      <span>&copy; 2026 University of Sri Jayewardenepura, Sri Lanka.</span>
+      <a href="/" class="text-decoration-none text-muted">Back to Home</a>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,782 @@
+/* =====================================================================
+   University Lab and Equipment Booking Management System
+   University of Sri Jayewardenepura — Global & Auth Styles
+   ===================================================================== */
+
+:root {
+  --usj-navy: #17324d;
+  --usj-navy-dark: #102438;
+  --usj-blue: #246b8e;
+  --usj-teal: #2a7f80;
+  --usj-bg: #f4f7f9;
+  --usj-surface: #ffffff;
+  --usj-border: #e1e8ee;
+  --usj-text: #1f2d3d;
+  --usj-muted: #617386;
+  --usj-success: #1f8a5b;
+  --usj-warning: #d97706;
+  --usj-danger: #c93b3b;
+  --usj-radius: 12px;
+  --usj-shadow: 0 6px 24px rgba(23, 50, 77, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--usj-bg);
+  color: var(--usj-text);
+  min-height: 100vh;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Buttons ---------- */
+.btn-usj-primary {
+  background-color: var(--usj-navy);
+  border-color: var(--usj-navy);
+  color: #fff;
+  font-weight: 500;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-usj-primary:hover,
+.btn-usj-primary:focus {
+  background-color: var(--usj-navy-dark);
+  border-color: var(--usj-navy-dark);
+  color: #fff;
+}
+
+.btn-usj-secondary {
+  background-color: var(--usj-blue);
+  border-color: var(--usj-blue);
+  color: #fff;
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.btn-usj-secondary:hover,
+.btn-usj-secondary:focus {
+  background-color: #1c5673;
+  border-color: #1c5673;
+  color: #fff;
+}
+
+.btn-usj-outline {
+  border: 1.5px solid var(--usj-navy);
+  color: var(--usj-navy);
+  background-color: transparent;
+  font-weight: 500;
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-usj-outline:hover {
+  background-color: var(--usj-navy);
+  color: #fff;
+}
+
+/* ---------- Brand Logo Mark ---------- */
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background-color: var(--usj-teal);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Navbar ---------- */
+.usj-navbar {
+  background-color: var(--usj-navy);
+  box-shadow: 0 2px 10px rgba(16, 36, 56, 0.12);
+}
+
+.usj-navbar .navbar-brand {
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.usj-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+  padding: 0.5rem 0.85rem;
+  border-radius: 6px;
+}
+
+.usj-navbar .nav-link:hover,
+.usj-navbar .nav-link.active {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Auth Layout (Responsive Split Card) ---------- */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 960px;
+  background: var(--usj-surface);
+  border: 1px solid var(--usj-border);
+  border-radius: var(--usj-radius);
+  box-shadow: var(--usj-shadow);
+  overflow: hidden;
+}
+
+.auth-panel-brand {
+  background-color: var(--usj-navy);
+  color: #fff;
+  padding: 2.5rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.auth-panel-brand .panel-accent-bar {
+  width: 48px;
+  height: 4px;
+  background-color: var(--usj-teal);
+  border-radius: 2px;
+  margin-bottom: 1.25rem;
+}
+
+.auth-panel-brand h2 {
+  font-weight: 700;
+  font-size: 1.55rem;
+  line-height: 1.3;
+}
+
+.auth-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 0.9rem;
+}
+
+.auth-feature-item i {
+  color: #7cd4d5;
+  font-size: 1.1rem;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+.auth-panel-form {
+  padding: 2.5rem 2.25rem;
+}
+
+.form-label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--usj-text);
+  margin-bottom: 0.35rem;
+}
+
+.form-control,
+.form-select {
+  border-color: #cfd9e3;
+  border-radius: 8px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.95rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--usj-blue);
+  box-shadow: 0 0 0 0.2rem rgba(36, 107, 142, 0.15);
+}
+
+.input-group .btn-toggle-password {
+  border-color: #cfd9e3;
+  color: var(--usj-muted);
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.input-group .btn-toggle-password:hover {
+  color: var(--usj-navy);
+  background-color: #eef3f7;
+}
+
+/* ---------- Role Badges ---------- */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+.role-badge-student {
+  background-color: rgba(36, 107, 142, 0.12);
+  color: var(--usj-blue);
+}
+
+.role-badge-lecturer {
+  background-color: rgba(42, 127, 128, 0.14);
+  color: var(--usj-teal);
+}
+
+.role-badge-admin {
+  background-color: rgba(23, 50, 77, 0.12);
+  color: var(--usj-navy);
+}
+
+/* ---------- Hero (Entry Page) ---------- */
+.hero-section {
+  background-color: var(--usj-navy);
+  color: #fff;
+  padding: 4rem 0;
+}
+
+.surface-card {
+  background: var(--usj-surface);
+  border: 1px solid var(--usj-border);
+  border-radius: var(--usj-radius);
+  box-shadow: 0 2px 12px rgba(23, 50, 77, 0.05);
+}
+
+/* ---------- Password Requirements Checklist ---------- */
+.password-rules {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--usj-muted);
+}
+
+.password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.2rem;
+}
+
+.password-rules li.valid {
+  color: var(--usj-success);
+}
+
+/* ---------- Footer ---------- */
+.usj-footer {
+  background-color: #fff;
+  border-top: 1px solid var(--usj-border);
+  color: var(--usj-muted);
+  font-size: 0.85rem;
+  padding: 1rem 0;
+}
+
+/* ---------- Responsive Tweaks ---------- */
+@media (max-width: 991.98px) {
+  .auth-panel-brand {
+    padding: 1.75rem 1.5rem;
+  }
+
+  .auth-panel-form {
+    padding: 1.75rem 1.5rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .auth-wrapper {
+    padding: 1rem 0.75rem;
+  }
+
+  .auth-panel-brand {
+    padding: 1.35rem 1.25rem;
+  }
+
+  .auth-panel-brand h2 {
+    font-size: 1.25rem;
+  }
+
+  .auth-panel-form {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .hero-section {
+    padding: 2.75rem 0;
+  }
+}
+
+/* =====================================================================
+   Modern SaaS Dashboard Layout (Desktop Sidebar + Mobile Offcanvas)
+   ===================================================================== */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--usj-bg);
+}
+
+.app-sidebar {
+  width: 260px;
+  background-color: var(--usj-navy);
+  color: #fff;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1030;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  text-decoration: none;
+}
+
+.sidebar-brand:hover {
+  color: #fff;
+}
+
+.sidebar-nav {
+  padding: 1rem 0.75rem;
+  flex: 1;
+}
+
+.sidebar-section-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.48);
+  padding: 0.6rem 0.85rem 0.35rem;
+  font-weight: 600;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.62rem 0.85rem;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link i {
+  font-size: 1.05rem;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.sidebar-link.active {
+  background-color: var(--usj-teal);
+  color: #fff;
+}
+
+.sidebar-footer {
+  padding: 0.9rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 260px;
+}
+
+.app-topbar {
+  background-color: var(--usj-surface);
+  border-bottom: 1px solid var(--usj-border);
+  padding: 0.7rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.app-content {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--usj-navy);
+  margin: 0;
+}
+
+.page-subtitle {
+  font-size: 0.88rem;
+  color: var(--usj-muted);
+  margin: 0.15rem 0 0;
+}
+
+/* Mobile offcanvas sidebar */
+.offcanvas-sidebar {
+  background-color: var(--usj-navy);
+  color: #fff;
+  width: 270px !important;
+}
+
+.offcanvas-sidebar .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ---------- User Avatar & Topbar Dropdown ---------- */
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--usj-blue);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Stat Cards ---------- */
+.stat-card {
+  background: var(--usj-surface);
+  border: 1px solid var(--usj-border);
+  border-radius: var(--usj-radius);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(23, 50, 77, 0.08);
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--usj-muted);
+  margin-bottom: 0.25rem;
+}
+
+.stat-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--usj-navy);
+  line-height: 1.15;
+}
+
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.stat-icon-navy { background: rgba(23, 50, 77, 0.1); color: var(--usj-navy); }
+.stat-icon-blue { background: rgba(36, 107, 142, 0.12); color: var(--usj-blue); }
+.stat-icon-teal { background: rgba(42, 127, 128, 0.14); color: var(--usj-teal); }
+.stat-icon-success { background: rgba(31, 138, 91, 0.12); color: var(--usj-success); }
+.stat-icon-warning { background: rgba(217, 119, 6, 0.14); color: var(--usj-warning); }
+.stat-icon-danger { background: rgba(201, 59, 59, 0.12); color: var(--usj-danger); }
+
+/* ---------- Resource Cards (Labs & Equipment) ---------- */
+.resource-card {
+  background: var(--usj-surface);
+  border: 1px solid var(--usj-border);
+  border-radius: var(--usj-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.resource-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(23, 50, 77, 0.09);
+}
+
+.resource-card-banner {
+  height: 140px;
+  background-color: #e9f0f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--usj-blue);
+  font-size: 2.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.resource-card-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.resource-card-body {
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.resource-meta {
+  font-size: 0.83rem;
+  color: var(--usj-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.resource-meta i {
+  color: var(--usj-teal);
+  flex-shrink: 0;
+}
+
+/* ---------- Status Badges ---------- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-available,
+.status-approved,
+.status-active {
+  background-color: rgba(31, 138, 91, 0.12);
+  color: #166541;
+}
+
+.status-maintenance,
+.status-pending,
+.status-fair {
+  background-color: rgba(217, 119, 6, 0.14);
+  color: #9a5204;
+}
+
+.status-unavailable,
+.status-rejected,
+.status-suspended,
+.status-needs_repair {
+  background-color: rgba(201, 59, 59, 0.12);
+  color: #9c2727;
+}
+
+.status-inactive,
+.status-cancelled {
+  background-color: rgba(97, 115, 134, 0.16);
+  color: #465666;
+}
+
+.status-returned,
+.status-excellent {
+  background-color: rgba(36, 107, 142, 0.14);
+  color: #1a4f69;
+}
+
+.status-good {
+  background-color: rgba(42, 127, 128, 0.14);
+  color: #1e5c5d;
+}
+
+/* ---------- Tables ---------- */
+.usj-table-wrapper {
+  background: var(--usj-surface);
+  border: 1px solid var(--usj-border);
+  border-radius: var(--usj-radius);
+  overflow: hidden;
+}
+
+.usj-table thead th {
+  background-color: #f8fafc;
+  color: var(--usj-muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  border-bottom: 1px solid var(--usj-border);
+  padding: 0.8rem 1rem;
+  white-space: nowrap;
+}
+
+.usj-table tbody td {
+  padding: 0.85rem 1rem;
+  font-size: 0.9rem;
+  vertical-align: middle;
+  border-color: #eef2f6;
+}
+
+.usj-table tbody tr:hover {
+  background-color: #f8fbfd;
+}
+
+/* ---------- Empty State ---------- */
+.empty-state {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: var(--usj-muted);
+}
+
+.empty-state i {
+  font-size: 2.4rem;
+  color: #b2c2d1;
+  margin-bottom: 0.6rem;
+  display: block;
+}
+
+/* ---------- Details Page Banner ---------- */
+.details-hero-media {
+  min-height: 240px;
+  max-height: 360px;
+  background-color: #e9f0f5;
+  border-radius: var(--usj-radius);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--usj-blue);
+  font-size: 4rem;
+}
+
+.details-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Feature Step Cards (Public Pages) ---------- */
+.step-number {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--usj-teal);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  margin-bottom: 0.85rem;
+}
+
+/* ---------- Responsive Sidebar Collapse ---------- */
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    display: none;
+  }
+
+  .app-main {
+    margin-left: 0;
+  }
+
+  .app-topbar {
+    padding: 0.65rem 1rem;
+  }
+
+  .app-content {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+  }
+}
+
+/* ---------- Print Styles (Reports) ---------- */
+@media print {
+  .app-sidebar,
+  .app-topbar,
+  .offcanvas,
+  .page-header button,
+  .page-header a {
+    display: none !important;
+  }
+
+  .app-main {
+    margin-left: 0 !important;
+  }
+
+  .app-content {
+    padding: 0 !important;
+  }
+
+  .surface-card,
+  .stat-card,
+  .usj-table-wrapper {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

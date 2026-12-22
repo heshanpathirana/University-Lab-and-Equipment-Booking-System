@@ -1,0 +1,98 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Borrow Equipment | Lecturer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body data-required-role="lecturer">
+  <div class="app-shell">
+    <div id="sidebarMount"></div>
+    <div class="app-main">
+      <div id="topbarMount"></div>
+      <main class="app-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Borrow Laboratory Equipment</h1>
+            <p class="page-subtitle">Check date-range stock availability and submit a borrowing request</p>
+          </div>
+          <a href="/lecturer/my-bookings.html" class="btn btn-sm btn-usj-outline">
+            <i class="bi bi-journal-check me-1"></i>My Bookings
+          </a>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="surface-card p-4">
+              <div id="formAlert" aria-live="polite"></div>
+              <form id="equipmentBookingForm">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label for="equipmentId" class="form-label">Select Equipment *</label>
+                    <select id="equipmentId" class="form-select" required></select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="quantity" class="form-label">Quantity *</label>
+                    <input type="number" id="quantity" class="form-control" min="1" value="1" required />
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <label for="borrowDate" class="form-label">Borrow Date *</label>
+                    <input type="date" id="borrowDate" class="form-control" required />
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <label for="expectedReturnDate" class="form-label">Expected Return *</label>
+                    <input type="date" id="expectedReturnDate" class="form-control" required />
+                  </div>
+                  <div class="col-12">
+                    <label for="purpose" class="form-label">Purpose *</label>
+                    <input type="text" id="purpose" class="form-control" required placeholder="e.g., Embedded Systems Mini Project" />
+                  </div>
+                  <div class="col-12">
+                    <label for="additionalDescription" class="form-label">Additional Description</label>
+                    <textarea id="additionalDescription" class="form-control" rows="3" placeholder="Optional details or accessories needed..."></textarea>
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn btn-usj-primary" id="submitBtn">
+                      <i class="bi bi-send me-2"></i>Submit Borrowing Request
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="surface-card p-4">
+              <h2 class="h6 fw-bold mb-3" style="color: var(--usj-navy);">
+                <i class="bi bi-box-seam me-1 text-primary"></i>Live Stock Availability
+              </h2>
+              <div id="availabilityPanel">
+                <p class="text-muted small mb-0">Select equipment and dates to inspect available stock.</p>
+              </div>
+              <hr class="my-3" />
+              <ul class="small text-muted ps-3 mb-0">
+                <li class="mb-1">Overlapping approved bookings are automatically deducted from total stock.</li>
+                <li class="mb-1">Availability is rechecked again when an administrator approves your request.</li>
+                <li>Return equipment on or before the expected return date.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/equipment-booking.js"></script>
+</body>
+</html>

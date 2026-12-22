@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Lab & Equipment Booking System | USJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-md usj-navbar py-2">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <span class="brand-mark"><i class="bi bi-building-gear"></i></span>
+        <span>
+          <span class="d-block lh-sm">USJ Lab Booking</span>
+          <small class="fw-normal text-white-50 d-block" style="font-size: 0.72rem;">University of Sri Jayewardenepura</small>
+        </span>
+      </a>
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="bi bi-list fs-3"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="publicNav">
+        <ul class="navbar-nav ms-auto align-items-md-center gap-1 gap-md-2 mt-3 mt-md-0">
+          <li class="nav-item">
+            <a class="nav-link active" href="/">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/about.html">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/login.html"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+          </li>
+          <li class="nav-item ms-md-1">
+            <a class="btn btn-sm btn-light fw-semibold px-3 py-2 w-100" href="/register.html">Student Register</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow-1">
+    <section class="hero-section">
+      <div class="container">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <span class="badge bg-white bg-opacity-10 text-white fw-medium px-3 py-2 mb-3">
+              University of Sri Jayewardenepura, Sri Lanka
+            </span>
+            <h1 class="display-6 fw-bold mb-3">
+              University Lab &amp; Equipment Booking Management System
+            </h1>
+            <p class="lead text-white-50 mb-4 fs-6">
+              A centralized, role-based platform to discover laboratories, inspect available equipment, submit reservation requests, and track approvals across desktop and mobile devices.
+            </p>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+              <a href="/login.html" class="btn btn-light fw-semibold px-4 py-2">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal
+              </a>
+              <a href="/register.html" class="btn btn-outline-light fw-medium px-4 py-2">
+                <i class="bi bi-person-plus me-2"></i>Student Registration
+              </a>
+              <a href="/about.html" class="btn btn-link text-white text-decoration-none px-3 py-2">
+                Learn more <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="bg-white bg-opacity-10 rounded-3 p-4 border border-white border-opacity-10">
+              <h2 class="h6 fw-semibold mb-3 text-white">Live Resource Overview</h2>
+              <div class="row g-3 text-center">
+                <div class="col-6">
+                  <div class="bg-white bg-opacity-10 rounded-3 p-3">
+                    <div class="fs-3 fw-bold text-white" id="statAvailableLabs">—</div>
+                    <div class="small text-white-50">Available Labs</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="bg-white bg-opacity-10 rounded-3 p-3">
+                    <div class="fs-3 fw-bold text-white" id="statDepartments">—</div>
+                    <div class="small text-white-50">Departments</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="bg-white bg-opacity-10 rounded-3 p-3">
+                    <div class="fs-3 fw-bold text-white" id="statEquipmentTypes">—</div>
+                    <div class="small text-white-50">Equipment Types</div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="bg-white bg-opacity-10 rounded-3 p-3">
+                    <div class="fs-3 fw-bold text-white" id="statEquipmentUnits">—</div>
+                    <div class="small text-white-50">Total Units</div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-white-50 small mb-0 mt-3 text-center" id="summaryNote">
+                Sign in to view detailed schedules, capacities, and availability.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5">
+      <div class="container">
+        <div class="text-center mb-4">
+          <h2 class="h4 fw-bold" style="color: var(--usj-navy);">How It Works</h2>
+          <p class="text-muted small mb-0">Simple, transparent reservation workflow for university practicals and research</p>
+        </div>
+
+        <div class="row g-3 g-md-4">
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100">
+              <div class="step-number">1</div>
+              <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Browse Resources</h3>
+              <p class="text-muted small mb-0">Search laboratories by department and status, or inspect equipment stock levels, locations, and condition.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100">
+              <div class="step-number">2</div>
+              <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Submit Booking Request</h3>
+              <p class="text-muted small mb-0">Select your desired time slot or borrowing period with real-time conflict and stock availability checks.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="surface-card p-4 h-100">
+              <div class="step-number">3</div>
+              <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Track Approval &amp; Returns</h3>
+              <p class="text-muted small mb-0">Administrators review and approve or reject requests with clear reasons, and record equipment returns.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5 bg-white border-top border-bottom">
+      <div class="container">
+        <div class="text-center mb-4">
+          <h2 class="h4 fw-bold" style="color: var(--usj-navy);">Built for Every University Role</h2>
+        </div>
+        <div class="row g-3 g-md-4">
+          <div class="col-md-4">
+            <div class="p-4 border rounded-3 h-100">
+              <span class="role-badge role-badge-student mb-3"><i class="bi bi-mortarboard"></i>Students</span>
+              <p class="text-muted small mb-0">Self-register online, explore available laboratories and equipment, submit borrowing requests, and track booking status from anywhere.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-4 border rounded-3 h-100">
+              <span class="role-badge role-badge-lecturer mb-3"><i class="bi bi-person-badge"></i>Lecturers</span>
+              <p class="text-muted small mb-0">Schedule laboratory sessions, request instructional equipment, and manage academic reservations from a dedicated portal.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-4 border rounded-3 h-100">
+              <span class="role-badge role-badge-admin mb-3"><i class="bi bi-shield-lock"></i>Administrators</span>
+              <p class="text-muted small mb-0">Manage user accounts, maintain laboratory and equipment inventories, process booking approvals, and monitor usage reports.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="usj-footer mt-auto">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 text-center text-sm-start">
+      <span>&copy; 2026 University of Sri Jayewardenepura, Sri Lanka.</span>
+      <span class="d-flex gap-3">
+        <a href="/about.html" class="text-decoration-none text-muted">About</a>
+        <a href="/login.html" class="text-decoration-none text-muted">Login</a>
+        <a href="/register.html" class="text-decoration-none text-muted">Register</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/landing.js"></script>
+</body>
+</html>
