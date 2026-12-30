@@ -8,7 +8,7 @@ const dotenv = require('dotenv');
 // Load environment variables from project root
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
-const { pool, testConnection } = require('./config/db');
+const { connectDB, closeConnection, testConnection } = require('./config/db');
 const { createSessionMiddleware } = require('./config/session');
 const { requirePageRole } = require('./middleware/auth');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
@@ -57,7 +57,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // Session middleware (HTTP-only cookie, server-side session)
 app.use(createSessionMiddleware());
 
-// Health check endpoint (verifies Express server and MySQL pool)
+// Health check endpoint (verifies Express server and MongoDB connection)
 app.get('/api/health', async (req, res, next) => {
   try {
     const dbStatus = await testConnection();
@@ -120,14 +120,15 @@ async function startServer() {
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
   });
 
-  const dbStatus = await testConnection();
-  if (dbStatus.connected) {
-    console.log(`MySQL connected successfully (database: ${dbStatus.database})`);
-  } else {
+  try {
+    await connectDB();
+    const dbStatus = await testConnection();
+    console.log(`MongoDB connected successfully (database: ${dbStatus.database})`);
+  } catch (err) {
     console.warn(
-      `MySQL connection warning: unable to reach database "${dbStatus.database}" (${dbStatus.error}).`
+      `MongoDB connection warning: unable to connect (${err.code || err.name || err.message}).`
     );
-    console.warn('Configure .env and import database/schema.sql to enable database persistence.');
+    console.warn('Configure MONGODB_URI in .env and ensure MongoDB is running.');
   }
 }
 
@@ -136,10 +137,10 @@ async function shutdown(signal) {
   if (server) {
     server.close(async () => {
       try {
-        await pool.end();
-        console.log('MySQL pool closed.');
+        await closeConnection();
+        console.log('MongoDB connection closed.');
       } catch (err) {
-        console.error('Error closing MySQL pool:', err.message);
+        console.error('Error closing MongoDB connection:', err.message);
       }
       process.exit(0);
     });

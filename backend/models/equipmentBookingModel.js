@@ -1,20 +1,92 @@
-const { query } = require('../config/db');
+const EquipmentBooking = require('./schemas/EquipmentBooking');
+const Equipment = require('./schemas/Equipment');
+const User = require('./schemas/User');
+const { escapeRegex, toObjectId, getTodayIso, formatDate } = require('./utils');
+
+function serializeEquipmentBooking(doc, { includeOverdue = false } = {}) {
+  if (!doc) return null;
+  const equipment =
+    doc.equipment_id && typeof doc.equipment_id === 'object' && doc.equipment_id.equipment_name
+      ? doc.equipment_id
+      : null;
+  const user =
+    doc.user_id && typeof doc.user_id === 'object' && doc.user_id.full_name ? doc.user_id : null;
+  const approver =
+    doc.approved_by && typeof doc.approved_by === 'object' && doc.approved_by.full_name
+      ? doc.approved_by
+      : null;
+
+  const result = {
+    booking_id: doc._id.toString(),
+    user_id: user ? user._id.toString() : doc.user_id ? doc.user_id.toString() : null,
+    equipment_id: equipment
+      ? equipment._id.toString()
+      : doc.equipment_id
+        ? doc.equipment_id.toString()
+        : null,
+    quantity: doc.quantity,
+    borrow_date: doc.borrow_date,
+    expected_return_date: doc.expected_return_date,
+    actual_return_date: doc.actual_return_date ?? null,
+    purpose: doc.purpose,
+    additional_description: doc.additional_description ?? null,
+    status: doc.status,
+    rejection_reason: doc.rejection_reason ?? null,
+    approved_by: approver
+      ? approver._id.toString()
+      : doc.approved_by
+        ? doc.approved_by.toString()
+        : null,
+    reviewed_at: formatDate(doc.reviewed_at),
+    created_at: formatDate(doc.created_at),
+    updated_at: formatDate(doc.updated_at),
+  };
+
+  if (equipment) {
+    result.equipment_name = equipment.equipment_name;
+    result.category = equipment.category;
+    result.equipment_location = equipment.location;
+    result.total_quantity = equipment.total_quantity;
+    result.condition = equipment.condition;
+    result.equipment_status = equipment.status;
+  }
+  if (user) {
+    result.requester_name = user.full_name;
+    result.requester_email = user.email;
+    result.requester_role = user.role;
+    result.requester_department = user.department;
+  }
+  result.approver_name = approver ? approver.full_name : null;
+
+  if (includeOverdue) {
+    result.is_overdue = doc.status === 'approved' && doc.expected_return_date < getTodayIso() ? 1 : 0;
+  }
+
+  return result;
+}
 
 async function getOverlappingReservedQuantity(equipmentId, borrowDate, expectedReturnDate, excludeBookingId = null) {
-  const params = [equipmentId, expectedReturnDate, borrowDate];
-  let sql = `
-    SELECT COALESCE(SUM(quantity), 0) AS reserved_qty
-    FROM equipment_bookings
-    WHERE equipment_id = ?
-      AND status = 'approved'
-      AND borrow_date <= ?
-      AND expected_return_date >= ?
-  `;
+  const eqObjId = toObjectId(equipmentId);
+  if (!eqObjId) return 0;
+
+  const match = {
+    equipment_id: eqObjId,
+    status: 'approved',
+    borrow_date: { $lte: expectedReturnDate },
+    expected_return_date: { $gte: borrowDate },
+  };
   if (excludeBookingId) {
-    sql += ' AND booking_id <> ?';
-    params.push(excludeBookingId);
+    const excludeObjId = toObjectId(excludeBookingId);
+    if (excludeObjId) {
+      match._id = { $ne: excludeObjId };
+    }
   }
-  const [rows] = await query(sql, params);
+
+  const rows = await EquipmentBooking.aggregate([
+    { $match: match },
+    { $group: { _id: null, reserved_qty: { $sum: '$quantity' } } },
+  ]);
+
   return Number((rows[0] && rows[0].reserved_qty) || 0);
 }
 
@@ -27,172 +99,204 @@ async function createEquipmentBooking({
   purpose,
   additionalDescription = null,
 }) {
-  const [result] = await query(
-    `INSERT INTO equipment_bookings (
-       user_id, equipment_id, quantity, borrow_date, expected_return_date, purpose, additional_description, status
-     )
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
-    [userId, equipmentId, quantity, borrowDate, expectedReturnDate, purpose, additionalDescription || null]
-  );
-  return getEquipmentBookingById(result.insertId);
+  const doc = await EquipmentBooking.create({
+    user_id: toObjectId(userId),
+    equipment_id: toObjectId(equipmentId),
+    quantity,
+    borrow_date: borrowDate,
+    expected_return_date: expectedReturnDate,
+    purpose,
+    additional_description: additionalDescription || null,
+    status: 'pending',
+  });
+  return getEquipmentBookingById(doc._id.toString());
 }
 
 async function getEquipmentBookingById(bookingId) {
-  const [rows] = await query(
-    `SELECT eb.*,
-            e.equipment_name, e.category, e.location AS equipment_location, e.total_quantity, e.\`condition\`, e.status AS equipment_status,
-            u.full_name AS requester_name, u.email AS requester_email, u.role AS requester_role, u.department AS requester_department,
-            a.full_name AS approver_name
-     FROM equipment_bookings eb
-     JOIN equipment e ON eb.equipment_id = e.equipment_id
-     JOIN users u ON eb.user_id = u.user_id
-     LEFT JOIN users a ON eb.approved_by = a.user_id
-     WHERE eb.booking_id = ?
-     LIMIT 1`,
-    [bookingId]
-  );
-  return rows[0] || null;
+  const id = toObjectId(bookingId);
+  if (!id) return null;
+  const doc = await EquipmentBooking.findById(id)
+    .populate('equipment_id', 'equipment_name category location total_quantity condition status')
+    .populate('user_id', 'full_name email role department')
+    .populate('approved_by', 'full_name')
+    .lean();
+  return serializeEquipmentBooking(doc);
 }
 
 async function listMyEquipmentBookings(userId, { status = '', borrowDate = '', limit = 20, offset = 0 }) {
-  const conditions = ['eb.user_id = ?'];
-  const params = [userId];
+  const userObjId = toObjectId(userId);
+  if (!userObjId) return { bookings: [], total: 0, limit: 20, offset: 0 };
 
-  if (status) {
-    conditions.push('eb.status = ?');
-    params.push(status);
-  }
-  if (borrowDate) {
-    conditions.push('eb.borrow_date = ?');
-    params.push(borrowDate);
-  }
+  const filter = { user_id: userObjId };
+  if (status) filter.status = status;
+  if (borrowDate) filter.borrow_date = borrowDate;
 
-  const whereClause = `WHERE ${conditions.join(' AND ')}`;
   const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
   const safeOffset = Math.max(Number(offset) || 0, 0);
 
-  const [countRows] = await query(`SELECT COUNT(*) AS total FROM equipment_bookings eb ${whereClause}`, params);
-  const [rows] = await query(
-    `SELECT eb.*, e.equipment_name, e.category, e.location AS equipment_location, a.full_name AS approver_name
-     FROM equipment_bookings eb
-     JOIN equipment e ON eb.equipment_id = e.equipment_id
-     LEFT JOIN users a ON eb.approved_by = a.user_id
-     ${whereClause}
-     ORDER BY eb.created_at DESC, eb.booking_id DESC
-     LIMIT ${safeLimit} OFFSET ${safeOffset}`,
-    params
-  );
+  const [total, docs] = await Promise.all([
+    EquipmentBooking.countDocuments(filter),
+    EquipmentBooking.find(filter)
+      .populate('equipment_id', 'equipment_name category location total_quantity condition status')
+      .populate('approved_by', 'full_name')
+      .sort({ created_at: -1, _id: -1 })
+      .skip(safeOffset)
+      .limit(safeLimit)
+      .lean(),
+  ]);
 
   return {
-    bookings: rows,
-    total: Number(countRows[0].total),
+    bookings: docs.map((d) => serializeEquipmentBooking(d)),
+    total,
     limit: safeLimit,
     offset: safeOffset,
   };
 }
 
-async function listAllEquipmentBookings({ search = '', status = '', borrowDate = '', overdueOnly = false, limit = 20, offset = 0 }) {
-  const conditions = [];
-  const params = [];
+async function listAllEquipmentBookings({
+  search = '',
+  status = '',
+  borrowDate = '',
+  overdueOnly = false,
+  limit = 20,
+  offset = 0,
+}) {
+  const filter = {};
+  if (status) filter.status = status;
+  if (borrowDate) filter.borrow_date = borrowDate;
+  if (overdueOnly) {
+    filter.status = 'approved';
+    filter.expected_return_date = { $lt: getTodayIso() };
+  }
 
   if (search) {
-    conditions.push('(e.equipment_name LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR eb.purpose LIKE ?)');
-    const p = `%${search}%`;
-    params.push(p, p, p, p);
-  }
-  if (status) {
-    conditions.push('eb.status = ?');
-    params.push(status);
-  }
-  if (borrowDate) {
-    conditions.push('eb.borrow_date = ?');
-    params.push(borrowDate);
-  }
-  if (overdueOnly) {
-    conditions.push("eb.status = 'approved' AND eb.expected_return_date < CURDATE()");
+    const regex = new RegExp(escapeRegex(search), 'i');
+    const [matchingEquipment, matchingUsers] = await Promise.all([
+      Equipment.find({ equipment_name: regex }, { _id: 1 }).lean(),
+      User.find({ $or: [{ full_name: regex }, { email: regex }] }, { _id: 1 }).lean(),
+    ]);
+    filter.$or = [
+      { purpose: regex },
+      { equipment_id: { $in: matchingEquipment.map((e) => e._id) } },
+      { user_id: { $in: matchingUsers.map((u) => u._id) } },
+    ];
   }
 
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
   const safeOffset = Math.max(Number(offset) || 0, 0);
 
-  const [countRows] = await query(
-    `SELECT COUNT(*) AS total
-     FROM equipment_bookings eb
-     JOIN equipment e ON eb.equipment_id = e.equipment_id
-     JOIN users u ON eb.user_id = u.user_id
-     ${whereClause}`,
-    params
-  );
-  const [rows] = await query(
-    `SELECT eb.*,
-            e.equipment_name, e.category, e.location AS equipment_location, e.total_quantity,
-            u.full_name AS requester_name, u.email AS requester_email, u.role AS requester_role, u.department AS requester_department,
-            a.full_name AS approver_name,
-            (eb.status = 'approved' AND eb.expected_return_date < CURDATE()) AS is_overdue
-     FROM equipment_bookings eb
-     JOIN equipment e ON eb.equipment_id = e.equipment_id
-     JOIN users u ON eb.user_id = u.user_id
-     LEFT JOIN users a ON eb.approved_by = a.user_id
-     ${whereClause}
-     ORDER BY (eb.status = 'pending') DESC, eb.created_at DESC, eb.booking_id DESC
-     LIMIT ${safeLimit} OFFSET ${safeOffset}`,
-    params
-  );
+  const [total, idDocs] = await Promise.all([
+    EquipmentBooking.countDocuments(filter),
+    EquipmentBooking.aggregate([
+      { $match: filter },
+      {
+        $addFields: {
+          is_pending: { $cond: [{ $eq: ['$status', 'pending'] }, 1, 0] },
+        },
+      },
+      { $sort: { is_pending: -1, created_at: -1, _id: -1 } },
+      { $skip: safeOffset },
+      { $limit: safeLimit },
+      { $project: { _id: 1 } },
+    ]),
+  ]);
+
+  const ids = idDocs.map((d) => d._id);
+  const docs = ids.length
+    ? await EquipmentBooking.find({ _id: { $in: ids } })
+        .populate('equipment_id', 'equipment_name category location total_quantity condition status')
+        .populate('user_id', 'full_name email role department')
+        .populate('approved_by', 'full_name')
+        .lean()
+    : [];
+
+  const docMap = new Map(docs.map((d) => [d._id.toString(), d]));
+  const ordered = ids.map((id) => docMap.get(id.toString())).filter(Boolean);
 
   return {
-    bookings: rows,
-    total: Number(countRows[0].total),
+    bookings: ordered.map((d) => serializeEquipmentBooking(d, { includeOverdue: true })),
+    total,
     limit: safeLimit,
     offset: safeOffset,
   };
 }
 
 async function cancelEquipmentBooking(bookingId, userId) {
-  const [result] = await query(
-    `UPDATE equipment_bookings
-     SET status = 'cancelled'
-     WHERE booking_id = ? AND user_id = ? AND status = 'pending'`,
-    [bookingId, userId]
-  );
-  if (result.affectedRows === 0) return null;
+  const id = toObjectId(bookingId);
+  const userObjId = toObjectId(userId);
+  if (!id || !userObjId) return null;
+
+  const updated = await EquipmentBooking.findOneAndUpdate(
+    { _id: id, user_id: userObjId, status: 'pending' },
+    { $set: { status: 'cancelled' } },
+    { new: true }
+  ).lean();
+  if (!updated) return null;
   return getEquipmentBookingById(bookingId);
 }
 
 async function approveEquipmentBooking(bookingId, adminId) {
-  const [result] = await query(
-    `UPDATE equipment_bookings
-     SET status = 'approved', approved_by = ?, rejection_reason = NULL, reviewed_at = NOW()
-     WHERE booking_id = ? AND status = 'pending'`,
-    [adminId, bookingId]
-  );
-  if (result.affectedRows === 0) return null;
+  const id = toObjectId(bookingId);
+  const adminObjId = toObjectId(adminId);
+  if (!id || !adminObjId) return null;
+
+  const updated = await EquipmentBooking.findOneAndUpdate(
+    { _id: id, status: 'pending' },
+    {
+      $set: {
+        status: 'approved',
+        approved_by: adminObjId,
+        rejection_reason: null,
+        reviewed_at: new Date(),
+      },
+    },
+    { new: true }
+  ).lean();
+  if (!updated) return null;
   return getEquipmentBookingById(bookingId);
 }
 
 async function rejectEquipmentBooking(bookingId, adminId, reason) {
-  const [result] = await query(
-    `UPDATE equipment_bookings
-     SET status = 'rejected', approved_by = ?, rejection_reason = ?, reviewed_at = NOW()
-     WHERE booking_id = ? AND status = 'pending'`,
-    [adminId, reason, bookingId]
-  );
-  if (result.affectedRows === 0) return null;
+  const id = toObjectId(bookingId);
+  const adminObjId = toObjectId(adminId);
+  if (!id || !adminObjId) return null;
+
+  const updated = await EquipmentBooking.findOneAndUpdate(
+    { _id: id, status: 'pending' },
+    {
+      $set: {
+        status: 'rejected',
+        approved_by: adminObjId,
+        rejection_reason: reason,
+        reviewed_at: new Date(),
+      },
+    },
+    { new: true }
+  ).lean();
+  if (!updated) return null;
   return getEquipmentBookingById(bookingId);
 }
 
 async function markEquipmentReturned(bookingId, actualReturnDate) {
-  const [result] = await query(
-    `UPDATE equipment_bookings
-     SET status = 'returned', actual_return_date = ?
-     WHERE booking_id = ? AND status = 'approved'`,
-    [actualReturnDate, bookingId]
-  );
-  if (result.affectedRows === 0) return null;
+  const id = toObjectId(bookingId);
+  if (!id) return null;
+
+  const updated = await EquipmentBooking.findOneAndUpdate(
+    { _id: id, status: 'approved' },
+    {
+      $set: {
+        status: 'returned',
+        actual_return_date: actualReturnDate,
+      },
+    },
+    { new: true }
+  ).lean();
+  if (!updated) return null;
   return getEquipmentBookingById(bookingId);
 }
 
 module.exports = {
+  serializeEquipmentBooking,
   getOverlappingReservedQuantity,
   createEquipmentBooking,
   getEquipmentBookingById,

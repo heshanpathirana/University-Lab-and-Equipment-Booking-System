@@ -43,7 +43,7 @@ async function listUsers(req, res, next) {
  */
 async function getUserById(req, res, next) {
   try {
-    const userId = Number(req.params.id);
+    const userId = req.params.id;
     const user = await userModel.findById(userId);
     if (!user) {
       return res.status(404).json({
@@ -103,7 +103,7 @@ async function createUser(req, res, next) {
  */
 async function updateUserStatus(req, res, next) {
   try {
-    const userId = Number(req.params.id);
+    const userId = req.params.id;
     const { account_status } = req.body;
 
     if (userId === req.user.user_id && account_status !== 'active') {
@@ -137,7 +137,7 @@ async function updateUserStatus(req, res, next) {
  */
 async function updateUserRole(req, res, next) {
   try {
-    const userId = Number(req.params.id);
+    const userId = req.params.id;
     const { role } = req.body;
 
     if (userId === req.user.user_id && role !== 'admin') {

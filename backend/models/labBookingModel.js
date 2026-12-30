@@ -1,187 +1,266 @@
-const { query } = require('../config/db');
+const LabBooking = require('./schemas/LabBooking');
+const Laboratory = require('./schemas/Laboratory');
+const User = require('./schemas/User');
+const { escapeRegex, toObjectId, formatDate } = require('./utils');
 
-function hasTimeOverlap(labId, bookingDate, startTime, endTime, excludeBookingId = null) {
-  const params = [labId, bookingDate, endTime, startTime];
-  let sql = `
-    SELECT booking_id, start_time, end_time
-    FROM lab_bookings
-    WHERE lab_id = ?
-      AND booking_date = ?
-      AND status = 'approved'
-      AND start_time < ?
-      AND end_time > ?
-  `;
-  if (excludeBookingId) {
-    sql += ' AND booking_id <> ?';
-    params.push(excludeBookingId);
+function serializeLabBooking(doc) {
+  if (!doc) return null;
+  const lab = doc.lab_id && typeof doc.lab_id === 'object' && doc.lab_id.lab_name ? doc.lab_id : null;
+  const user = doc.user_id && typeof doc.user_id === 'object' && doc.user_id.full_name ? doc.user_id : null;
+  const approver = doc.approved_by && typeof doc.approved_by === 'object' && doc.approved_by.full_name ? doc.approved_by : null;
+
+  const result = {
+    booking_id: doc._id.toString(),
+    user_id: user ? user._id.toString() : doc.user_id ? doc.user_id.toString() : null,
+    lab_id: lab ? lab._id.toString() : doc.lab_id ? doc.lab_id.toString() : null,
+    booking_date: doc.booking_date,
+    start_time: doc.start_time,
+    end_time: doc.end_time,
+    purpose: doc.purpose,
+    additional_description: doc.additional_description ?? null,
+    status: doc.status,
+    rejection_reason: doc.rejection_reason ?? null,
+    approved_by: approver ? approver._id.toString() : doc.approved_by ? doc.approved_by.toString() : null,
+    reviewed_at: formatDate(doc.reviewed_at),
+    created_at: formatDate(doc.created_at),
+    updated_at: formatDate(doc.updated_at),
+  };
+
+  if (lab) {
+    result.lab_name = lab.lab_name;
+    result.lab_department = lab.department;
+    result.lab_location = lab.location;
+    result.capacity = lab.capacity;
+    result.lab_status = lab.status;
   }
-  sql += ' LIMIT 1';
-  return query(sql, params).then(([rows]) => rows[0] || null);
+  if (user) {
+    result.requester_name = user.full_name;
+    result.requester_email = user.email;
+    result.requester_role = user.role;
+    result.requester_department = user.department;
+  }
+  result.approver_name = approver ? approver.full_name : null;
+
+  return result;
+}
+
+async function hasTimeOverlap(labId, bookingDate, startTime, endTime, excludeBookingId = null) {
+  const labObjId = toObjectId(labId);
+  if (!labObjId) return null;
+
+  const filter = {
+    lab_id: labObjId,
+    booking_date: bookingDate,
+    status: 'approved',
+    start_time: { $lt: endTime },
+    end_time: { $gt: startTime },
+  };
+  if (excludeBookingId) {
+    const excludeObjId = toObjectId(excludeBookingId);
+    if (excludeObjId) {
+      filter._id = { $ne: excludeObjId };
+    }
+  }
+
+  const doc = await LabBooking.findOne(filter, { start_time: 1, end_time: 1 }).lean();
+  if (!doc) return null;
+  return {
+    booking_id: doc._id.toString(),
+    start_time: doc.start_time,
+    end_time: doc.end_time,
+  };
 }
 
 async function getApprovedSlotsForDate(labId, bookingDate) {
-  const [rows] = await query(
-    `SELECT booking_id, booking_date, start_time, end_time, purpose
-     FROM lab_bookings
-     WHERE lab_id = ?
-       AND booking_date = ?
-       AND status = 'approved'
-     ORDER BY start_time ASC`,
-    [labId, bookingDate]
-  );
-  return rows;
+  const labObjId = toObjectId(labId);
+  if (!labObjId) return [];
+
+  const docs = await LabBooking.find(
+    { lab_id: labObjId, booking_date: bookingDate, status: 'approved' },
+    { booking_date: 1, start_time: 1, end_time: 1, purpose: 1 }
+  )
+    .sort({ start_time: 1 })
+    .lean();
+
+  return docs.map((d) => ({
+    booking_id: d._id.toString(),
+    booking_date: d.booking_date,
+    start_time: d.start_time,
+    end_time: d.end_time,
+    purpose: d.purpose,
+  }));
 }
 
 async function createLabBooking({ userId, labId, bookingDate, startTime, endTime, purpose, additionalDescription = null }) {
-  const [result] = await query(
-    `INSERT INTO lab_bookings (user_id, lab_id, booking_date, start_time, end_time, purpose, additional_description, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
-    [userId, labId, bookingDate, startTime, endTime, purpose, additionalDescription || null]
-  );
-  return getLabBookingById(result.insertId);
+  const doc = await LabBooking.create({
+    user_id: toObjectId(userId),
+    lab_id: toObjectId(labId),
+    booking_date: bookingDate,
+    start_time: startTime,
+    end_time: endTime,
+    purpose,
+    additional_description: additionalDescription || null,
+    status: 'pending',
+  });
+  return getLabBookingById(doc._id.toString());
 }
 
 async function getLabBookingById(bookingId) {
-  const [rows] = await query(
-    `SELECT lb.*,
-            l.lab_name, l.department AS lab_department, l.location AS lab_location, l.capacity, l.status AS lab_status,
-            u.full_name AS requester_name, u.email AS requester_email, u.role AS requester_role, u.department AS requester_department,
-            a.full_name AS approver_name
-     FROM lab_bookings lb
-     JOIN laboratories l ON lb.lab_id = l.lab_id
-     JOIN users u ON lb.user_id = u.user_id
-     LEFT JOIN users a ON lb.approved_by = a.user_id
-     WHERE lb.booking_id = ?
-     LIMIT 1`,
-    [bookingId]
-  );
-  return rows[0] || null;
+  const id = toObjectId(bookingId);
+  if (!id) return null;
+  const doc = await LabBooking.findById(id)
+    .populate('lab_id', 'lab_name department location capacity status')
+    .populate('user_id', 'full_name email role department')
+    .populate('approved_by', 'full_name')
+    .lean();
+  return serializeLabBooking(doc);
 }
 
 async function listMyLabBookings(userId, { status = '', bookingDate = '', limit = 20, offset = 0 }) {
-  const conditions = ['lb.user_id = ?'];
-  const params = [userId];
+  const userObjId = toObjectId(userId);
+  if (!userObjId) return { bookings: [], total: 0, limit: 20, offset: 0 };
 
-  if (status) {
-    conditions.push('lb.status = ?');
-    params.push(status);
-  }
-  if (bookingDate) {
-    conditions.push('lb.booking_date = ?');
-    params.push(bookingDate);
-  }
+  const filter = { user_id: userObjId };
+  if (status) filter.status = status;
+  if (bookingDate) filter.booking_date = bookingDate;
 
-  const whereClause = `WHERE ${conditions.join(' AND ')}`;
   const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
   const safeOffset = Math.max(Number(offset) || 0, 0);
 
-  const [countRows] = await query(`SELECT COUNT(*) AS total FROM lab_bookings lb ${whereClause}`, params);
-  const [rows] = await query(
-    `SELECT lb.*, l.lab_name, l.department AS lab_department, l.location AS lab_location, a.full_name AS approver_name
-     FROM lab_bookings lb
-     JOIN laboratories l ON lb.lab_id = l.lab_id
-     LEFT JOIN users a ON lb.approved_by = a.user_id
-     ${whereClause}
-     ORDER BY lb.created_at DESC, lb.booking_id DESC
-     LIMIT ${safeLimit} OFFSET ${safeOffset}`,
-    params
-  );
+  const [total, docs] = await Promise.all([
+    LabBooking.countDocuments(filter),
+    LabBooking.find(filter)
+      .populate('lab_id', 'lab_name department location capacity status')
+      .populate('approved_by', 'full_name')
+      .sort({ created_at: -1, _id: -1 })
+      .skip(safeOffset)
+      .limit(safeLimit)
+      .lean(),
+  ]);
 
   return {
-    bookings: rows,
-    total: Number(countRows[0].total),
+    bookings: docs.map(serializeLabBooking),
+    total,
     limit: safeLimit,
     offset: safeOffset,
   };
 }
 
 async function listAllLabBookings({ search = '', status = '', bookingDate = '', limit = 20, offset = 0 }) {
-  const conditions = [];
-  const params = [];
+  const filter = {};
+  if (status) filter.status = status;
+  if (bookingDate) filter.booking_date = bookingDate;
 
   if (search) {
-    conditions.push('(l.lab_name LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR lb.purpose LIKE ?)');
-    const p = `%${search}%`;
-    params.push(p, p, p, p);
-  }
-  if (status) {
-    conditions.push('lb.status = ?');
-    params.push(status);
-  }
-  if (bookingDate) {
-    conditions.push('lb.booking_date = ?');
-    params.push(bookingDate);
+    const regex = new RegExp(escapeRegex(search), 'i');
+    const [matchingLabs, matchingUsers] = await Promise.all([
+      Laboratory.find({ lab_name: regex }, { _id: 1 }).lean(),
+      User.find({ $or: [{ full_name: regex }, { email: regex }] }, { _id: 1 }).lean(),
+    ]);
+    filter.$or = [
+      { purpose: regex },
+      { lab_id: { $in: matchingLabs.map((l) => l._id) } },
+      { user_id: { $in: matchingUsers.map((u) => u._id) } },
+    ];
   }
 
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
   const safeOffset = Math.max(Number(offset) || 0, 0);
 
-  const [countRows] = await query(
-    `SELECT COUNT(*) AS total
-     FROM lab_bookings lb
-     JOIN laboratories l ON lb.lab_id = l.lab_id
-     JOIN users u ON lb.user_id = u.user_id
-     ${whereClause}`,
-    params
-  );
-  const [rows] = await query(
-    `SELECT lb.*,
-            l.lab_name, l.department AS lab_department, l.location AS lab_location, l.capacity,
-            u.full_name AS requester_name, u.email AS requester_email, u.role AS requester_role, u.department AS requester_department,
-            a.full_name AS approver_name
-     FROM lab_bookings lb
-     JOIN laboratories l ON lb.lab_id = l.lab_id
-     JOIN users u ON lb.user_id = u.user_id
-     LEFT JOIN users a ON lb.approved_by = a.user_id
-     ${whereClause}
-     ORDER BY (lb.status = 'pending') DESC, lb.created_at DESC, lb.booking_id DESC
-     LIMIT ${safeLimit} OFFSET ${safeOffset}`,
-    params
-  );
+  const [total, idDocs] = await Promise.all([
+    LabBooking.countDocuments(filter),
+    LabBooking.aggregate([
+      { $match: filter },
+      {
+        $addFields: {
+          is_pending: { $cond: [{ $eq: ['$status', 'pending'] }, 1, 0] },
+        },
+      },
+      { $sort: { is_pending: -1, created_at: -1, _id: -1 } },
+      { $skip: safeOffset },
+      { $limit: safeLimit },
+      { $project: { _id: 1 } },
+    ]),
+  ]);
+
+  const ids = idDocs.map((d) => d._id);
+  const docs = ids.length
+    ? await LabBooking.find({ _id: { $in: ids } })
+        .populate('lab_id', 'lab_name department location capacity status')
+        .populate('user_id', 'full_name email role department')
+        .populate('approved_by', 'full_name')
+        .lean()
+    : [];
+
+  const docMap = new Map(docs.map((d) => [d._id.toString(), d]));
+  const ordered = ids.map((id) => docMap.get(id.toString())).filter(Boolean);
 
   return {
-    bookings: rows,
-    total: Number(countRows[0].total),
+    bookings: ordered.map(serializeLabBooking),
+    total,
     limit: safeLimit,
     offset: safeOffset,
   };
 }
 
 async function cancelLabBooking(bookingId, userId) {
-  const [result] = await query(
-    `UPDATE lab_bookings
-     SET status = 'cancelled'
-     WHERE booking_id = ? AND user_id = ? AND status = 'pending'`,
-    [bookingId, userId]
-  );
-  if (result.affectedRows === 0) return null;
+  const id = toObjectId(bookingId);
+  const userObjId = toObjectId(userId);
+  if (!id || !userObjId) return null;
+
+  const updated = await LabBooking.findOneAndUpdate(
+    { _id: id, user_id: userObjId, status: 'pending' },
+    { $set: { status: 'cancelled' } },
+    { new: true }
+  ).lean();
+  if (!updated) return null;
   return getLabBookingById(bookingId);
 }
 
 async function approveLabBooking(bookingId, adminId) {
-  const [result] = await query(
-    `UPDATE lab_bookings
-     SET status = 'approved', approved_by = ?, rejection_reason = NULL, reviewed_at = NOW()
-     WHERE booking_id = ? AND status = 'pending'`,
-    [adminId, bookingId]
-  );
-  if (result.affectedRows === 0) return null;
+  const id = toObjectId(bookingId);
+  const adminObjId = toObjectId(adminId);
+  if (!id || !adminObjId) return null;
+
+  const updated = await LabBooking.findOneAndUpdate(
+    { _id: id, status: 'pending' },
+    {
+      $set: {
+        status: 'approved',
+        approved_by: adminObjId,
+        rejection_reason: null,
+        reviewed_at: new Date(),
+      },
+    },
+    { new: true }
+  ).lean();
+  if (!updated) return null;
   return getLabBookingById(bookingId);
 }
 
 async function rejectLabBooking(bookingId, adminId, reason) {
-  const [result] = await query(
-    `UPDATE lab_bookings
-     SET status = 'rejected', approved_by = ?, rejection_reason = ?, reviewed_at = NOW()
-     WHERE booking_id = ? AND status = 'pending'`,
-    [adminId, reason, bookingId]
-  );
-  if (result.affectedRows === 0) return null;
+  const id = toObjectId(bookingId);
+  const adminObjId = toObjectId(adminId);
+  if (!id || !adminObjId) return null;
+
+  const updated = await LabBooking.findOneAndUpdate(
+    { _id: id, status: 'pending' },
+    {
+      $set: {
+        status: 'rejected',
+        approved_by: adminObjId,
+        rejection_reason: reason,
+        reviewed_at: new Date(),
+      },
+    },
+    { new: true }
+  ).lean();
+  if (!updated) return null;
   return getLabBookingById(bookingId);
 }
 
 module.exports = {
+  serializeLabBooking,
   hasTimeOverlap,
   getApprovedSlotsForDate,
   createLabBooking,

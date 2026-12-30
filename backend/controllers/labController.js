@@ -45,7 +45,7 @@ async function getDepartments(req, res, next) {
 
 async function getLabById(req, res, next) {
   try {
-    const labId = Number(req.params.id);
+    const labId = req.params.id;
     const lab = await labModel.getLabById(labId);
 
     if (!lab) {
@@ -96,7 +96,7 @@ async function createLab(req, res, next) {
 
 async function updateLab(req, res, next) {
   try {
-    const labId = Number(req.params.id);
+    const labId = req.params.id;
     const existing = await labModel.getLabById(labId);
     if (!existing) {
       return res.status(404).json({
@@ -128,7 +128,7 @@ async function updateLab(req, res, next) {
 
 async function updateLabStatus(req, res, next) {
   try {
-    const labId = Number(req.params.id);
+    const labId = req.params.id;
     const { status } = req.body;
     const lab = await labModel.updateLabStatus(labId, status);
     if (!lab) {
@@ -150,7 +150,7 @@ async function updateLabStatus(req, res, next) {
 
 async function deactivateLab(req, res, next) {
   try {
-    const labId = Number(req.params.id);
+    const labId = req.params.id;
     const lab = await labModel.deactivateLab(labId);
     if (!lab) {
       return res.status(404).json({

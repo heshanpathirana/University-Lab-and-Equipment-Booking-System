@@ -45,7 +45,7 @@ async function getCategories(req, res, next) {
 
 async function getEquipmentById(req, res, next) {
   try {
-    const equipmentId = Number(req.params.id);
+    const equipmentId = req.params.id;
     const item = await equipmentModel.getEquipmentById(equipmentId);
 
     if (!item) {
@@ -96,7 +96,7 @@ async function createEquipment(req, res, next) {
 
 async function updateEquipment(req, res, next) {
   try {
-    const equipmentId = Number(req.params.id);
+    const equipmentId = req.params.id;
     const existing = await equipmentModel.getEquipmentById(equipmentId);
     if (!existing) {
       return res.status(404).json({
@@ -136,7 +136,7 @@ async function updateEquipment(req, res, next) {
 
 async function updateEquipmentStatus(req, res, next) {
   try {
-    const equipmentId = Number(req.params.id);
+    const equipmentId = req.params.id;
     const { status } = req.body;
     const item = await equipmentModel.updateEquipmentStatus(equipmentId, status);
     if (!item) {
@@ -158,7 +158,7 @@ async function updateEquipmentStatus(req, res, next) {
 
 async function updateEquipmentQuantity(req, res, next) {
   try {
-    const equipmentId = Number(req.params.id);
+    const equipmentId = req.params.id;
     const existing = await equipmentModel.getEquipmentById(equipmentId);
     if (!existing) {
       return res.status(404).json({
@@ -189,7 +189,7 @@ async function updateEquipmentQuantity(req, res, next) {
 
 async function deactivateEquipment(req, res, next) {
   try {
-    const equipmentId = Number(req.params.id);
+    const equipmentId = req.params.id;
     const item = await equipmentModel.deactivateEquipment(equipmentId);
     if (!item) {
       return res.status(404).json({

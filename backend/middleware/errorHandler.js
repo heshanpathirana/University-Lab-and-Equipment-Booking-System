@@ -28,22 +28,37 @@ function errorHandler(err, req, res, next) {
     });
   }
 
-  // Map common MySQL errors to clean HTTP responses
-  const mysqlErrorMap = {
-    ER_DUP_ENTRY: { status: 409, message: 'A record with this unique value already exists.' },
-    ER_NO_REFERENCED_ROW_2: { status: 400, message: 'Referenced record does not exist.' },
-    ER_ROW_IS_REFERENCED_2: { status: 409, message: 'Cannot delete record because it is referenced by existing bookings.' },
-    ER_CHECK_CONSTRAINT_VIOLATED: { status: 400, message: 'One or more values violate database constraints.' },
-    ER_ACCESS_DENIED_ERROR: { status: 500, message: 'Database authentication failed. Check server configuration.' },
-    ER_BAD_DB_ERROR: { status: 500, message: 'Database does not exist. Run database/schema.sql first.' },
-    ECONNREFUSED: { status: 503, message: 'Database service is currently unavailable.' },
-  };
-
-  if (err.code && mysqlErrorMap[err.code]) {
-    const mapped = mysqlErrorMap[err.code];
-    return res.status(mapped.status).json({
+  // Map common MongoDB / Mongoose errors to clean HTTP responses
+  if (err.code === 11000) {
+    return res.status(409).json({
       success: false,
-      message: mapped.message,
+      message: 'A record with this unique value already exists.',
+    });
+  }
+
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid identifier format.',
+    });
+  }
+
+  if (err.name === 'ValidationError') {
+    const firstError = Object.values(err.errors || {})[0];
+    return res.status(400).json({
+      success: false,
+      message: (firstError && firstError.message) || 'Validation failed.',
+    });
+  }
+
+  if (
+    err.name === 'MongoServerSelectionError' ||
+    err.name === 'MongoNetworkError' ||
+    err.code === 'ECONNREFUSED'
+  ) {
+    return res.status(503).json({
+      success: false,
+      message: 'Database service is currently unavailable.',
     });
   }
 

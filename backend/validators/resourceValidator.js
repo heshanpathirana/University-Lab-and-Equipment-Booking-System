@@ -6,7 +6,7 @@ const EQUIPMENT_STATUSES = ['available', 'unavailable', 'inactive'];
 const EQUIPMENT_CONDITIONS = ['excellent', 'good', 'fair', 'needs_repair'];
 
 const idParamValidator = [
-  param('id').isInt({ min: 1 }).withMessage('Valid resource ID is required.'),
+  param('id').isMongoId().withMessage('Valid resource ID is required.'),
   handleValidationErrors,
 ];
 
@@ -106,7 +106,7 @@ const equipmentBodyValidator = [
 ];
 
 const updateLabStatusValidator = [
-  param('id').isInt({ min: 1 }).withMessage('Valid laboratory ID is required.'),
+  param('id').isMongoId().withMessage('Valid laboratory ID is required.'),
   body('status')
     .trim()
     .isIn(LAB_STATUSES)
@@ -115,7 +115,7 @@ const updateLabStatusValidator = [
 ];
 
 const updateEquipmentStatusValidator = [
-  param('id').isInt({ min: 1 }).withMessage('Valid equipment ID is required.'),
+  param('id').isMongoId().withMessage('Valid equipment ID is required.'),
   body('status')
     .trim()
     .isIn(EQUIPMENT_STATUSES)
@@ -124,7 +124,7 @@ const updateEquipmentStatusValidator = [
 ];
 
 const updateEquipmentQuantityValidator = [
-  param('id').isInt({ min: 1 }).withMessage('Valid equipment ID is required.'),
+  param('id').isMongoId().withMessage('Valid equipment ID is required.'),
   body('total_quantity')
     .isInt({ min: 0, max: 100000 })
     .withMessage('Total quantity must be a non-negative integer.')

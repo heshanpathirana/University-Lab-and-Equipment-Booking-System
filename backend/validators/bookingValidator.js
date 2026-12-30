@@ -19,12 +19,12 @@ function normalizeTime(t) {
 }
 
 const bookingIdValidator = [
-  param('id').isInt({ min: 1 }).withMessage('Valid booking ID is required.'),
+  param('id').isMongoId().withMessage('Valid booking ID is required.'),
   handleValidationErrors,
 ];
 
 const createLabBookingValidator = [
-  body('lab_id').isInt({ min: 1 }).withMessage('Please select a valid laboratory.').toInt(),
+  body('lab_id').isMongoId().withMessage('Please select a valid laboratory.'),
   body('booking_date')
     .trim()
     .matches(DATE_REGEX)
@@ -64,13 +64,13 @@ const createLabBookingValidator = [
 ];
 
 const labAvailabilityValidator = [
-  query('lab_id').isInt({ min: 1 }).withMessage('Valid lab_id is required.').toInt(),
+  query('lab_id').isMongoId().withMessage('Valid lab_id is required.'),
   query('date').trim().matches(DATE_REGEX).withMessage('Date must be in YYYY-MM-DD format.'),
   handleValidationErrors,
 ];
 
 const createEquipmentBookingValidator = [
-  body('equipment_id').isInt({ min: 1 }).withMessage('Please select valid equipment.').toInt(),
+  body('equipment_id').isMongoId().withMessage('Please select valid equipment.'),
   body('quantity').isInt({ min: 1, max: 10000 }).withMessage('Requested quantity must be at least 1.').toInt(),
   body('borrow_date')
     .trim()
@@ -107,7 +107,7 @@ const createEquipmentBookingValidator = [
 ];
 
 const equipmentAvailabilityValidator = [
-  query('equipment_id').isInt({ min: 1 }).withMessage('Valid equipment_id is required.').toInt(),
+  query('equipment_id').isMongoId().withMessage('Valid equipment_id is required.'),
   query('borrow_date').trim().matches(DATE_REGEX).withMessage('borrow_date must be in YYYY-MM-DD format.'),
   query('expected_return_date')
     .trim()
@@ -123,7 +123,7 @@ const equipmentAvailabilityValidator = [
 ];
 
 const rejectBookingValidator = [
-  param('id').isInt({ min: 1 }).withMessage('Valid booking ID is required.'),
+  param('id').isMongoId().withMessage('Valid booking ID is required.'),
   body('rejection_reason')
     .trim()
     .notEmpty()
@@ -134,7 +134,7 @@ const rejectBookingValidator = [
 ];
 
 const returnEquipmentValidator = [
-  param('id').isInt({ min: 1 }).withMessage('Valid booking ID is required.'),
+  param('id').isMongoId().withMessage('Valid booking ID is required.'),
   body('actual_return_date')
     .optional({ values: 'falsy' })
     .trim()

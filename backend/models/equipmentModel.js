@@ -1,95 +1,103 @@
-const { query } = require('../config/db');
+const Equipment = require('./schemas/Equipment');
+const EquipmentBooking = require('./schemas/EquipmentBooking');
+const { escapeRegex, toObjectId, getTodayIso, formatDate } = require('./utils');
 
-const EQUIPMENT_SELECT = `
-  e.equipment_id,
-  e.equipment_name,
-  e.category,
-  e.description,
-  e.total_quantity,
-  e.\`condition\`,
-  e.location,
-  e.status,
-  e.created_at,
-  e.updated_at,
-  GREATEST(
-    e.total_quantity - COALESCE(
-      (
-        SELECT SUM(eb.quantity)
-        FROM equipment_bookings eb
-        WHERE eb.equipment_id = e.equipment_id
-          AND eb.status = 'approved'
-          AND CURDATE() BETWEEN eb.borrow_date AND eb.expected_return_date
-      ),
-      0
-    ),
-    0
-  ) AS available_quantity
-`;
+function serializeEquipment(doc, borrowedQty = 0) {
+  if (!doc) return null;
+  const totalQuantity = Number(doc.total_quantity || 0);
+  return {
+    equipment_id: doc._id.toString(),
+    equipment_name: doc.equipment_name,
+    category: doc.category,
+    description: doc.description ?? null,
+    total_quantity: totalQuantity,
+    condition: doc.condition,
+    location: doc.location,
+    status: doc.status,
+    created_at: formatDate(doc.created_at),
+    updated_at: formatDate(doc.updated_at),
+    available_quantity: Math.max(totalQuantity - Number(borrowedQty || 0), 0),
+  };
+}
+
+async function getActiveBorrowedMap(equipmentIds) {
+  if (!equipmentIds || equipmentIds.length === 0) return new Map();
+  const today = getTodayIso();
+
+  const rows = await EquipmentBooking.aggregate([
+    {
+      $match: {
+        equipment_id: { $in: equipmentIds },
+        status: 'approved',
+        borrow_date: { $lte: today },
+        expected_return_date: { $gte: today },
+      },
+    },
+    {
+      $group: {
+        _id: '$equipment_id',
+        borrowed: { $sum: '$quantity' },
+      },
+    },
+  ]);
+
+  const map = new Map();
+  for (const row of rows) {
+    map.set(row._id.toString(), Number(row.borrowed || 0));
+  }
+  return map;
+}
 
 async function listEquipment({ search = '', category = '', status = '', includeInactive = false, limit = 20, offset = 0 }) {
-  const conditions = [];
-  const params = [];
+  const filter = {};
 
   if (search) {
-    conditions.push('(e.equipment_name LIKE ? OR e.description LIKE ? OR e.location LIKE ?)');
-    const pattern = `%${search}%`;
-    params.push(pattern, pattern, pattern);
+    const regex = new RegExp(escapeRegex(search), 'i');
+    filter.$or = [{ equipment_name: regex }, { description: regex }, { location: regex }];
   }
   if (category) {
-    conditions.push('e.category = ?');
-    params.push(category);
+    filter.category = category;
   }
   if (status) {
-    conditions.push('e.status = ?');
-    params.push(status);
+    filter.status = status;
   } else if (!includeInactive) {
-    conditions.push("e.status <> 'inactive'");
+    filter.status = { $ne: 'inactive' };
   }
 
-  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
   const safeOffset = Math.max(Number(offset) || 0, 0);
 
-  const [countRows] = await query(
-    `SELECT COUNT(*) AS total FROM equipment e ${whereClause}`,
-    params
-  );
+  const [total, docs] = await Promise.all([
+    Equipment.countDocuments(filter),
+    Equipment.find(filter)
+      .sort({ created_at: -1, _id: -1 })
+      .skip(safeOffset)
+      .limit(safeLimit)
+      .lean(),
+  ]);
 
-  const [rows] = await query(
-    `SELECT ${EQUIPMENT_SELECT}
-     FROM equipment e
-     ${whereClause}
-     ORDER BY e.created_at DESC, e.equipment_id DESC
-     LIMIT ${safeLimit} OFFSET ${safeOffset}`,
-    params
-  );
+  const borrowedMap = await getActiveBorrowedMap(docs.map((d) => d._id));
 
   return {
-    equipment: rows,
-    total: Number(countRows[0].total),
+    equipment: docs.map((d) => serializeEquipment(d, borrowedMap.get(d._id.toString()) || 0)),
+    total,
     limit: safeLimit,
     offset: safeOffset,
   };
 }
 
 async function getEquipmentById(equipmentId) {
-  const [rows] = await query(
-    `SELECT ${EQUIPMENT_SELECT}
-     FROM equipment e
-     WHERE e.equipment_id = ?
-     LIMIT 1`,
-    [equipmentId]
-  );
-  return rows[0] || null;
+  const id = toObjectId(equipmentId);
+  if (!id) return null;
+  const doc = await Equipment.findById(id).lean();
+  if (!doc) return null;
+  const borrowedMap = await getActiveBorrowedMap([doc._id]);
+  return serializeEquipment(doc, borrowedMap.get(doc._id.toString()) || 0);
 }
 
 async function getCategories() {
-  const [rows] = await query(
-    `SELECT DISTINCT category
-     FROM equipment
-     ORDER BY category ASC`
-  );
-  return rows.map((r) => r.category);
+  const categories = await Equipment.distinct('category');
+  return categories.sort((a, b) => a.localeCompare(b));
 }
 
 async function createEquipment({
@@ -101,80 +109,101 @@ async function createEquipment({
   location,
   status = 'available',
 }) {
-  const [result] = await query(
-    `INSERT INTO equipment (equipment_name, category, description, total_quantity, \`condition\`, location, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [equipmentName, category, description || null, totalQuantity, condition, location, status]
-  );
-  return getEquipmentById(result.insertId);
+  const doc = await Equipment.create({
+    equipment_name: equipmentName,
+    category,
+    description: description || null,
+    total_quantity: totalQuantity,
+    condition,
+    location,
+    status,
+  });
+  return serializeEquipment(doc.toObject(), 0);
 }
 
 async function updateEquipment(
   equipmentId,
   { equipmentName, category, description = null, totalQuantity, condition, location, status }
 ) {
-  const [result] = await query(
-    `UPDATE equipment
-     SET equipment_name = ?,
-         category = ?,
-         description = ?,
-         total_quantity = ?,
-         \`condition\` = ?,
-         location = ?,
-         status = ?
-     WHERE equipment_id = ?`,
-    [equipmentName, category, description || null, totalQuantity, condition, location, status, equipmentId]
-  );
-  if (result.affectedRows === 0) return null;
-  return getEquipmentById(equipmentId);
+  const id = toObjectId(equipmentId);
+  if (!id) return null;
+  const doc = await Equipment.findByIdAndUpdate(
+    id,
+    {
+      $set: {
+        equipment_name: equipmentName,
+        category,
+        description: description || null,
+        total_quantity: totalQuantity,
+        condition,
+        location,
+        status,
+      },
+    },
+    { new: true, runValidators: true }
+  ).lean();
+  if (!doc) return null;
+  const borrowedMap = await getActiveBorrowedMap([doc._id]);
+  return serializeEquipment(doc, borrowedMap.get(doc._id.toString()) || 0);
 }
 
 async function deactivateEquipment(equipmentId) {
-  const [result] = await query(
-    `UPDATE equipment
-     SET status = 'inactive'
-     WHERE equipment_id = ?`,
-    [equipmentId]
-  );
-  if (result.affectedRows === 0) return null;
-  return getEquipmentById(equipmentId);
+  return updateEquipmentStatus(equipmentId, 'inactive');
 }
 
 async function updateEquipmentStatus(equipmentId, status) {
-  const [result] = await query(
-    `UPDATE equipment
-     SET status = ?
-     WHERE equipment_id = ?`,
-    [status, equipmentId]
-  );
-  if (result.affectedRows === 0) return null;
-  return getEquipmentById(equipmentId);
+  const id = toObjectId(equipmentId);
+  if (!id) return null;
+  const doc = await Equipment.findByIdAndUpdate(
+    id,
+    { $set: { status } },
+    { new: true, runValidators: true }
+  ).lean();
+  if (!doc) return null;
+  const borrowedMap = await getActiveBorrowedMap([doc._id]);
+  return serializeEquipment(doc, borrowedMap.get(doc._id.toString()) || 0);
 }
 
 async function getCurrentlyBorrowedQuantity(equipmentId) {
-  const [rows] = await query(
-    `SELECT COALESCE(SUM(quantity), 0) AS borrowed
-     FROM equipment_bookings
-     WHERE equipment_id = ?
-       AND status = 'approved'
-       AND expected_return_date >= CURDATE()`,
-    [equipmentId]
-  );
+  const id = toObjectId(equipmentId);
+  if (!id) return 0;
+  const today = getTodayIso();
+
+  const rows = await EquipmentBooking.aggregate([
+    {
+      $match: {
+        equipment_id: id,
+        status: 'approved',
+        expected_return_date: { $gte: today },
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        borrowed: { $sum: '$quantity' },
+      },
+    },
+  ]);
+
   return Number((rows[0] && rows[0].borrowed) || 0);
 }
 
 async function updateEquipmentQuantity(equipmentId, totalQuantity) {
-  const [result] = await query(
-    `UPDATE equipment
-     SET total_quantity = ?
-     WHERE equipment_id = ?`,
-    [totalQuantity, equipmentId]
-  );
-  if (result.affectedRows === 0) return null;
-  return getEquipmentById(equipmentId);
+  const id = toObjectId(equipmentId);
+  if (!id) return null;
+  const doc = await Equipment.findByIdAndUpdate(
+    id,
+    { $set: { total_quantity: totalQuantity } },
+    { new: true, runValidators: true }
+  ).lean();
+  if (!doc) return null;
+  const borrowedMap = await getActiveBorrowedMap([doc._id]);
+  return serializeEquipment(doc, borrowedMap.get(doc._id.toString()) || 0);
 }
 
 module.exports = {
+  serializeEquipment,
+  getActiveBorrowedMap,
   listEquipment,
   getEquipmentById,
   getCategories,

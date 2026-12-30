@@ -1,117 +1,185 @@
-const { query } = require('../config/db');
+const Laboratory = require('../models/schemas/Laboratory');
+const Equipment = require('../models/schemas/Equipment');
+const LabBooking = require('../models/schemas/LabBooking');
+const EquipmentBooking = require('../models/schemas/EquipmentBooking');
+const { getTodayIso } = require('../models/utils');
+
+function countByStatus(rows) {
+  const counts = { total: 0, pending: 0, approved: 0, rejected: 0, cancelled: 0, returned: 0 };
+  for (const row of rows) {
+    const count = Number(row.count || 0);
+    counts.total += count;
+    if (row._id in counts) {
+      counts[row._id] = count;
+    }
+  }
+  return counts;
+}
 
 /**
  * GET /api/reports/summary
- * Administrator-only analytics report generated directly from MySQL.
+ * Administrator-only analytics report generated directly from MongoDB.
  */
 async function getReportSummary(req, res, next) {
   try {
-    const [[labTotals]] = await query(
-      `SELECT
-         COUNT(*) AS total,
-         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
-         SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved,
-         SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected,
-         SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled
-       FROM lab_bookings`
-    );
+    const today = getTodayIso();
 
-    const [[eqTotals]] = await query(
-      `SELECT
-         COUNT(*) AS total,
-         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
-         SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) AS approved,
-         SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected,
-         SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,
-         SUM(CASE WHEN status = 'returned' THEN 1 ELSE 0 END) AS returned
-       FROM equipment_bookings`
-    );
+    const [
+      labTotalsAgg,
+      eqTotalsAgg,
+      topLabsDocs,
+      topEquipmentDocs,
+      labActivityAgg,
+      eqActivityAgg,
+      borrowedDocs,
+    ] = await Promise.all([
+      LabBooking.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+      EquipmentBooking.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+      Laboratory.aggregate([
+        { $match: { status: { $ne: 'inactive' } } },
+        {
+          $lookup: {
+            from: 'lab_bookings',
+            localField: '_id',
+            foreignField: 'lab_id',
+            as: 'bookings',
+          },
+        },
+        {
+          $project: {
+            lab_name: 1,
+            department: 1,
+            booking_count: { $size: '$bookings' },
+          },
+        },
+        { $sort: { booking_count: -1, lab_name: 1 } },
+        { $limit: 8 },
+      ]),
+      Equipment.aggregate([
+        { $match: { status: { $ne: 'inactive' } } },
+        {
+          $lookup: {
+            from: 'equipment_bookings',
+            localField: '_id',
+            foreignField: 'equipment_id',
+            as: 'bookings',
+          },
+        },
+        {
+          $project: {
+            equipment_name: 1,
+            category: 1,
+            request_count: { $size: '$bookings' },
+            total_units_requested: { $sum: '$bookings.quantity' },
+          },
+        },
+        { $sort: { request_count: -1, equipment_name: 1 } },
+        { $limit: 8 },
+      ]),
+      LabBooking.aggregate([
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$created_at' } },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      EquipmentBooking.aggregate([
+        {
+          $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$created_at' } },
+            count: { $sum: 1 },
+          },
+        },
+      ]),
+      EquipmentBooking.find({ status: 'approved' })
+        .populate('equipment_id', 'equipment_name')
+        .populate('user_id', 'full_name role')
+        .lean(),
+    ]);
 
-    const [topLabs] = await query(
-      `SELECT l.lab_id, l.lab_name, l.department, COUNT(lb.booking_id) AS booking_count
-       FROM laboratories l
-       LEFT JOIN lab_bookings lb ON lb.lab_id = l.lab_id
-       WHERE l.status <> 'inactive'
-       GROUP BY l.lab_id, l.lab_name, l.department
-       ORDER BY booking_count DESC, l.lab_name ASC
-       LIMIT 8`
-    );
+    const labTotals = countByStatus(labTotalsAgg);
+    const eqTotals = countByStatus(eqTotalsAgg);
 
-    const [topEquipment] = await query(
-      `SELECT e.equipment_id, e.equipment_name, e.category,
-              COUNT(eb.booking_id) AS request_count,
-              COALESCE(SUM(eb.quantity), 0) AS total_units_requested
-       FROM equipment e
-       LEFT JOIN equipment_bookings eb ON eb.equipment_id = e.equipment_id
-       WHERE e.status <> 'inactive'
-       GROUP BY e.equipment_id, e.equipment_name, e.category
-       ORDER BY request_count DESC, e.equipment_name ASC
-       LIMIT 8`
-    );
+    const activityMap = new Map();
+    for (const row of labActivityAgg) {
+      if (!row._id) continue;
+      activityMap.set(row._id, {
+        activity_date: row._id,
+        lab_bookings: Number(row.count || 0),
+        equipment_bookings: 0,
+      });
+    }
+    for (const row of eqActivityAgg) {
+      if (!row._id) continue;
+      const existing = activityMap.get(row._id) || {
+        activity_date: row._id,
+        lab_bookings: 0,
+        equipment_bookings: 0,
+      };
+      existing.equipment_bookings = Number(row.count || 0);
+      activityMap.set(row._id, existing);
+    }
 
-    const [activityByDate] = await query(
-      `SELECT activity_date, SUM(lab_count) AS lab_bookings, SUM(eq_count) AS equipment_bookings
-       FROM (
-         SELECT DATE(created_at) AS activity_date, COUNT(*) AS lab_count, 0 AS eq_count
-         FROM lab_bookings
-         GROUP BY DATE(created_at)
-         UNION ALL
-         SELECT DATE(created_at) AS activity_date, 0 AS lab_count, COUNT(*) AS eq_count
-         FROM equipment_bookings
-         GROUP BY DATE(created_at)
-       ) combined
-       GROUP BY activity_date
-       ORDER BY activity_date DESC
-       LIMIT 14`
-    );
+    const activityByDate = Array.from(activityMap.values())
+      .sort((a, b) => b.activity_date.localeCompare(a.activity_date))
+      .slice(0, 14);
 
-    const [currentlyBorrowed] = await query(
-      `SELECT eb.booking_id, e.equipment_name, u.full_name AS borrower_name, u.role AS borrower_role,
-              eb.quantity, eb.borrow_date, eb.expected_return_date,
-              (eb.expected_return_date < CURDATE()) AS is_overdue
-       FROM equipment_bookings eb
-       JOIN equipment e ON eb.equipment_id = e.equipment_id
-       JOIN users u ON eb.user_id = u.user_id
-       WHERE eb.status = 'approved'
-       ORDER BY is_overdue DESC, eb.expected_return_date ASC
-       LIMIT 25`
-    );
+    const currentlyBorrowed = borrowedDocs
+      .map((eb) => ({
+        booking_id: eb._id.toString(),
+        equipment_name: eb.equipment_id ? eb.equipment_id.equipment_name : null,
+        borrower_name: eb.user_id ? eb.user_id.full_name : null,
+        borrower_role: eb.user_id ? eb.user_id.role : null,
+        quantity: eb.quantity,
+        borrow_date: eb.borrow_date,
+        expected_return_date: eb.expected_return_date,
+        is_overdue: eb.expected_return_date < today ? 1 : 0,
+      }))
+      .sort((a, b) => {
+        if (b.is_overdue !== a.is_overdue) return b.is_overdue - a.is_overdue;
+        return String(a.expected_return_date).localeCompare(String(b.expected_return_date));
+      })
+      .slice(0, 25);
 
-    const overdueCount = currentlyBorrowed.filter((item) => Number(item.is_overdue) === 1).length;
+    const overdueCount = currentlyBorrowed.filter((item) => item.is_overdue === 1).length;
 
     return res.status(200).json({
       success: true,
       generated_at: new Date().toISOString(),
       totals: {
         lab_bookings: {
-          total: Number(labTotals.total || 0),
-          pending: Number(labTotals.pending || 0),
-          approved: Number(labTotals.approved || 0),
-          rejected: Number(labTotals.rejected || 0),
-          cancelled: Number(labTotals.cancelled || 0),
+          total: labTotals.total,
+          pending: labTotals.pending,
+          approved: labTotals.approved,
+          rejected: labTotals.rejected,
+          cancelled: labTotals.cancelled,
         },
         equipment_bookings: {
-          total: Number(eqTotals.total || 0),
-          pending: Number(eqTotals.pending || 0),
-          approved: Number(eqTotals.approved || 0),
-          rejected: Number(eqTotals.rejected || 0),
-          cancelled: Number(eqTotals.cancelled || 0),
-          returned: Number(eqTotals.returned || 0),
+          total: eqTotals.total,
+          pending: eqTotals.pending,
+          approved: eqTotals.approved,
+          rejected: eqTotals.rejected,
+          cancelled: eqTotals.cancelled,
+          returned: eqTotals.returned,
         },
         currently_borrowed_count: currentlyBorrowed.length,
         overdue_count: overdueCount,
       },
-      top_labs: topLabs.map((r) => ({ ...r, booking_count: Number(r.booking_count || 0) })),
-      top_equipment: topEquipment.map((r) => ({
-        ...r,
+      top_labs: topLabsDocs.map((r) => ({
+        lab_id: r._id.toString(),
+        lab_name: r.lab_name,
+        department: r.department,
+        booking_count: Number(r.booking_count || 0),
+      })),
+      top_equipment: topEquipmentDocs.map((r) => ({
+        equipment_id: r._id.toString(),
+        equipment_name: r.equipment_name,
+        category: r.category,
         request_count: Number(r.request_count || 0),
         total_units_requested: Number(r.total_units_requested || 0),
       })),
-      activity_by_date: activityByDate.map((r) => ({
-        activity_date: r.activity_date,
-        lab_bookings: Number(r.lab_bookings || 0),
-        equipment_bookings: Number(r.equipment_bookings || 0),
-      })),
+      activity_by_date: activityByDate,
       currently_borrowed: currentlyBorrowed,
     });
   } catch (err) {
