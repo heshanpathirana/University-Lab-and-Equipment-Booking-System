@@ -4,7 +4,7 @@ const { getTodayIso } = require('../validators/bookingValidator');
 
 async function getEquipmentAvailability(req, res, next) {
   try {
-    const equipmentId = String(req.query.equipment_id).trim();
+    const equipmentId = Number(req.query.equipment_id);
     const borrowDate = String(req.query.borrow_date).trim();
     const expectedReturnDate = String(req.query.expected_return_date).trim();
 
@@ -128,7 +128,7 @@ async function listMyEquipmentBookings(req, res, next) {
 
 async function cancelMyEquipmentBooking(req, res, next) {
   try {
-    const bookingId = req.params.id;
+    const bookingId = Number(req.params.id);
     const existing = await equipmentBookingModel.getEquipmentBookingById(bookingId);
     if (!existing) {
       return res.status(404).json({
@@ -192,7 +192,7 @@ async function adminListEquipmentBookings(req, res, next) {
 
 async function adminGetEquipmentBooking(req, res, next) {
   try {
-    const booking = await equipmentBookingModel.getEquipmentBookingById(req.params.id);
+    const booking = await equipmentBookingModel.getEquipmentBookingById(Number(req.params.id));
     if (!booking) {
       return res.status(404).json({
         success: false,
@@ -207,7 +207,7 @@ async function adminGetEquipmentBooking(req, res, next) {
 
 async function adminApproveEquipmentBooking(req, res, next) {
   try {
-    const bookingId = req.params.id;
+    const bookingId = Number(req.params.id);
     const existing = await equipmentBookingModel.getEquipmentBookingById(bookingId);
     if (!existing) {
       return res.status(404).json({
@@ -257,7 +257,7 @@ async function adminApproveEquipmentBooking(req, res, next) {
 
 async function adminRejectEquipmentBooking(req, res, next) {
   try {
-    const bookingId = req.params.id;
+    const bookingId = Number(req.params.id);
     const existing = await equipmentBookingModel.getEquipmentBookingById(bookingId);
     if (!existing) {
       return res.status(404).json({
@@ -289,7 +289,7 @@ async function adminRejectEquipmentBooking(req, res, next) {
 
 async function adminReturnEquipment(req, res, next) {
   try {
-    const bookingId = req.params.id;
+    const bookingId = Number(req.params.id);
     const existing = await equipmentBookingModel.getEquipmentBookingById(bookingId);
     if (!existing) {
       return res.status(404).json({

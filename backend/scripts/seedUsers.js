@@ -4,8 +4,7 @@ const dotenv = require('dotenv');
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-const { connectDB, closeConnection } = require('../config/db');
-const User = require('../models/schemas/User');
+const { pool, query } = require('../config/db');
 
 const SALT_ROUNDS = 12;
 
@@ -35,27 +34,26 @@ const SEED_USERS = [
 
 async function seedUsers() {
   try {
-    await connectDB();
-    console.log('Seeding default users into MongoDB...');
+    console.log('Seeding default users into MySQL...');
 
     for (const account of SEED_USERS) {
       const normalizedEmail = account.email.trim().toLowerCase();
-      const existing = await User.findOne({ email: normalizedEmail }, { _id: 1 }).lean();
+      const [existing] = await query(
+        'SELECT user_id FROM users WHERE email = ? LIMIT 1',
+        [normalizedEmail]
+      );
 
-      if (existing) {
+      if (existing.length > 0) {
         console.log(`  [SKIP] ${account.role} already exists: ${normalizedEmail}`);
         continue;
       }
 
       const passwordHash = await bcrypt.hash(account.password, SALT_ROUNDS);
-      await User.create({
-        full_name: account.fullName,
-        email: normalizedEmail,
-        password_hash: passwordHash,
-        role: account.role,
-        department: account.department,
-        account_status: 'active',
-      });
+      await query(
+        `INSERT INTO users (full_name, email, password_hash, role, department, account_status)
+         VALUES (?, ?, ?, ?, ?, 'active')`,
+        [account.fullName, normalizedEmail, passwordHash, account.role, account.department]
+      );
       console.log(`  [CREATED] ${account.role}: ${normalizedEmail}`);
     }
 
@@ -64,7 +62,7 @@ async function seedUsers() {
     console.error('Failed to seed users:', err.message);
     process.exitCode = 1;
   } finally {
-    await closeConnection();
+    await pool.end();
   }
 }
 

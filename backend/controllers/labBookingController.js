@@ -4,7 +4,7 @@ const { normalizeTime } = require('../validators/bookingValidator');
 
 async function getLabAvailability(req, res, next) {
   try {
-    const labId = String(req.query.lab_id).trim();
+    const labId = Number(req.query.lab_id);
     const date = String(req.query.date).trim();
 
     const lab = await labModel.getLabById(labId);
@@ -107,7 +107,7 @@ async function listMyLabBookings(req, res, next) {
 
 async function cancelMyLabBooking(req, res, next) {
   try {
-    const bookingId = req.params.id;
+    const bookingId = Number(req.params.id);
     const existing = await labBookingModel.getLabBookingById(bookingId);
     if (!existing) {
       return res.status(404).json({
@@ -170,7 +170,7 @@ async function adminListLabBookings(req, res, next) {
 
 async function adminGetLabBooking(req, res, next) {
   try {
-    const booking = await labBookingModel.getLabBookingById(req.params.id);
+    const booking = await labBookingModel.getLabBookingById(Number(req.params.id));
     if (!booking) {
       return res.status(404).json({
         success: false,
@@ -185,7 +185,7 @@ async function adminGetLabBooking(req, res, next) {
 
 async function adminApproveLabBooking(req, res, next) {
   try {
-    const bookingId = req.params.id;
+    const bookingId = Number(req.params.id);
     const existing = await labBookingModel.getLabBookingById(bookingId);
     if (!existing) {
       return res.status(404).json({
@@ -234,7 +234,7 @@ async function adminApproveLabBooking(req, res, next) {
 
 async function adminRejectLabBooking(req, res, next) {
   try {
-    const bookingId = req.params.id;
+    const bookingId = Number(req.params.id);
     const existing = await labBookingModel.getLabBookingById(bookingId);
     if (!existing) {
       return res.status(404).json({

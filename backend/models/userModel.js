@@ -1,135 +1,155 @@
-const User = require('./schemas/User');
-const { escapeRegex, toObjectId, formatDate } = require('./utils');
+const { query } = require('../config/db');
 
-function serializeUser(doc, { includePassword = false } = {}) {
-  if (!doc) return null;
-  const user = {
-    user_id: doc._id.toString(),
-    full_name: doc.full_name,
-    email: doc.email,
-    role: doc.role,
-    department: doc.department,
-    account_status: doc.account_status,
-    created_at: formatDate(doc.created_at),
-    updated_at: formatDate(doc.updated_at),
-  };
-  if (includePassword) {
-    user.password_hash = doc.password_hash;
-  }
-  return user;
-}
+const PUBLIC_USER_COLUMNS = `
+  user_id,
+  full_name,
+  email,
+  role,
+  department,
+  account_status,
+  created_at,
+  updated_at
+`;
 
 async function findByEmail(email) {
-  const normalized = String(email || '').trim().toLowerCase();
-  const doc = await User.findOne({ email: normalized }).lean();
-  return serializeUser(doc, { includePassword: true });
+  const [rows] = await query(
+    `SELECT ${PUBLIC_USER_COLUMNS}, password_hash
+     FROM users
+     WHERE email = ?
+     LIMIT 1`,
+    [email]
+  );
+  return rows[0] || null;
 }
 
 async function findById(userId) {
-  const id = toObjectId(userId);
-  if (!id) return null;
-  const doc = await User.findById(id).lean();
-  return serializeUser(doc);
+  const [rows] = await query(
+    `SELECT ${PUBLIC_USER_COLUMNS}
+     FROM users
+     WHERE user_id = ?
+     LIMIT 1`,
+    [userId]
+  );
+  return rows[0] || null;
 }
 
 async function findByIdWithPassword(userId) {
-  const id = toObjectId(userId);
-  if (!id) return null;
-  const doc = await User.findById(id).lean();
-  return serializeUser(doc, { includePassword: true });
+  const [rows] = await query(
+    `SELECT ${PUBLIC_USER_COLUMNS}, password_hash
+     FROM users
+     WHERE user_id = ?
+     LIMIT 1`,
+    [userId]
+  );
+  return rows[0] || null;
 }
 
 async function createUser({ fullName, email, passwordHash, role = 'student', department, accountStatus = 'active' }) {
-  const doc = await User.create({
-    full_name: fullName,
-    email: String(email).trim().toLowerCase(),
-    password_hash: passwordHash,
-    role,
-    department,
-    account_status: accountStatus,
-  });
-  return serializeUser(doc.toObject());
+  const [result] = await query(
+    `INSERT INTO users (full_name, email, password_hash, role, department, account_status)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [fullName, email, passwordHash, role, department, accountStatus]
+  );
+  return findById(result.insertId);
 }
 
 async function updateProfile(userId, { fullName, department }) {
-  const id = toObjectId(userId);
-  if (!id) return null;
-  const doc = await User.findByIdAndUpdate(
-    id,
-    { $set: { full_name: fullName, department } },
-    { new: true, runValidators: true }
-  ).lean();
-  return serializeUser(doc);
+  await query(
+    `UPDATE users
+     SET full_name = ?, department = ?
+     WHERE user_id = ?`,
+    [fullName, department, userId]
+  );
+  return findById(userId);
 }
 
 async function updatePassword(userId, passwordHash) {
-  const id = toObjectId(userId);
-  if (!id) return false;
-  const result = await User.updateOne({ _id: id }, { $set: { password_hash: passwordHash } });
-  return result.matchedCount > 0;
+  const [result] = await query(
+    `UPDATE users
+     SET password_hash = ?
+     WHERE user_id = ?`,
+    [passwordHash, userId]
+  );
+  return result.affectedRows > 0;
 }
 
 async function listUsers({ search = '', role = '', status = '', department = '', limit = 20, offset = 0 }) {
-  const filter = {};
+  const conditions = [];
+  const params = [];
 
   if (search) {
-    const regex = new RegExp(escapeRegex(search), 'i');
-    filter.$or = [{ full_name: regex }, { email: regex }];
+    conditions.push('(full_name LIKE ? OR email LIKE ?)');
+    const pattern = `%${search}%`;
+    params.push(pattern, pattern);
   }
   if (role) {
-    filter.role = role;
+    conditions.push('role = ?');
+    params.push(role);
   }
   if (status) {
-    filter.account_status = status;
+    conditions.push('account_status = ?');
+    params.push(status);
   }
   if (department) {
-    filter.department = department;
+    conditions.push('department = ?');
+    params.push(department);
   }
 
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const [countRows] = await query(
+    `SELECT COUNT(*) AS total FROM users ${whereClause}`,
+    params
+  );
+
+  // Use safe bounded integers for LIMIT and OFFSET
   const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
   const safeOffset = Math.max(Number(offset) || 0, 0);
 
-  const [total, docs] = await Promise.all([
-    User.countDocuments(filter),
-    User.find(filter)
-      .sort({ created_at: -1 })
-      .skip(safeOffset)
-      .limit(safeLimit)
-      .lean(),
-  ]);
+  const [rows] = await query(
+    `SELECT ${PUBLIC_USER_COLUMNS}
+     FROM users
+     ${whereClause}
+     ORDER BY created_at DESC
+     LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+    params
+  );
 
   return {
-    users: docs.map((d) => serializeUser(d)),
-    total,
+    users: rows,
+    total: Number(countRows[0].total),
     limit: safeLimit,
     offset: safeOffset,
   };
 }
 
 async function updateAccountStatus(userId, accountStatus) {
-  const id = toObjectId(userId);
-  if (!id) return null;
-  const doc = await User.findByIdAndUpdate(
-    id,
-    { $set: { account_status: accountStatus } },
-    { new: true, runValidators: true }
-  ).lean();
-  return serializeUser(doc);
+  const [result] = await query(
+    `UPDATE users
+     SET account_status = ?
+     WHERE user_id = ?`,
+    [accountStatus, userId]
+  );
+  if (result.affectedRows === 0) {
+    return null;
+  }
+  return findById(userId);
 }
 
 async function updateUserRole(userId, role) {
-  const id = toObjectId(userId);
-  if (!id) return null;
-  const doc = await User.findByIdAndUpdate(
-    id,
-    { $set: { role } },
-    { new: true, runValidators: true }
-  ).lean();
-  return serializeUser(doc);
+  const [result] = await query(
+    `UPDATE users
+     SET role = ?
+     WHERE user_id = ?`,
+    [role, userId]
+  );
+  if (result.affectedRows === 0) {
+    return null;
+  }
+  return findById(userId);
 }
 
 module.exports = {
-  serializeUser,
   findByEmail,
   findById,
   findByIdWithPassword,

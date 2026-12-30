@@ -169,7 +169,7 @@ const adminCreateUserValidator = [
 
 const userIdParamValidator = [
   param('id')
-    .isMongoId()
+    .isInt({ min: 1 })
     .withMessage('Valid user ID is required.'),
   handleValidationErrors,
 ];

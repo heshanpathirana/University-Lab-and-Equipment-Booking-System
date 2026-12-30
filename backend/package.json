@@ -7,7 +7,6 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "seed:users": "node scripts/seedUsers.js",
-    "seed:data": "node scripts/seedData.js",
     "test": "node tests/integration.test.js"
   },
   "keywords": [
@@ -15,8 +14,7 @@
     "lab-booking",
     "equipment-booking",
     "express",
-    "mongodb",
-    "mongoose"
+    "mysql"
   ],
   "author": "University of Sri Jayewardenepura Project Team",
   "license": "ISC",
@@ -28,7 +26,7 @@
     "express-session": "^1.18.1",
     "express-validator": "^7.2.1",
     "helmet": "^8.0.0",
-    "mongoose": "^9.14.1"
+    "mysql2": "^3.12.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.9"
