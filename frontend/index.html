@@ -12,7 +12,8 @@
   <link href="/css/styles.css" rel="stylesheet" />
 </head>
 <body class="d-flex flex-column min-vh-100 landing-custom-cursor">
-  <nav class="navbar navbar-expand-md usj-navbar py-2">
+  <nav class="navbar navbar-expand-md usj-navbar usj-navbar-frosted sticky-top py-2">
+    <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2" href="/">
         <span class="brand-mark"><i class="bi bi-building-gear"></i></span>
@@ -44,8 +45,11 @@
   </nav>
 
   <main class="flex-grow-1">
-    <section class="hero-section">
-      <div class="container">
+    <section class="hero-section hero-active">
+      <div class="hero-bg-layer" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-teal" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-blue" aria-hidden="true"></div>
+      <div class="container position-relative" style="z-index: 2;">
         <div class="row align-items-center g-4 g-lg-5">
           <div class="col-lg-7">
             <span class="hero-eyebrow mb-3">
@@ -120,7 +124,7 @@
 
     <section id="facilities" class="py-5 bg-white border-bottom">
       <div class="container py-2">
-        <div class="text-center mb-5">
+        <div class="text-center mb-5" data-reveal>
           <span class="section-kicker">Campus Facilities</span>
           <h2 class="h3 fw-bold mb-2" style="color: var(--usj-navy);">Explore Our Laboratories</h2>
           <p class="text-muted small mb-0 mx-auto" style="max-width: 560px;">
@@ -129,7 +133,7 @@
         </div>
 
         <div class="row g-4">
-          <div class="col-md-6 col-lg-4">
+          <div class="col-md-6 col-lg-4" data-reveal data-reveal-delay="0">
             <div class="facility-card">
               <div class="facility-card-media">
                 <img src="/assets/lab-computing.jpg" alt="Modern university computing and data science laboratory with dual-monitor workstations" loading="lazy" />
@@ -149,7 +153,7 @@
             </div>
           </div>
 
-          <div class="col-md-6 col-lg-4">
+          <div class="col-md-6 col-lg-4" data-reveal data-reveal-delay="120">
             <div class="facility-card">
               <div class="facility-card-media">
                 <img src="/assets/lab-chemistry.jpg" alt="Clean university chemistry and life sciences laboratory with glassware, microscopes, and fume hoods" loading="lazy" />
@@ -169,7 +173,7 @@
             </div>
           </div>
 
-          <div class="col-md-6 col-lg-4 mx-md-auto mx-lg-0">
+          <div class="col-md-6 col-lg-4 mx-md-auto mx-lg-0" data-reveal data-reveal-delay="240">
             <div class="facility-card">
               <div class="facility-card-media">
                 <img src="/assets/lab-engineering.jpg" alt="University electronics and robotics engineering laboratory with oscilloscopes, circuits, and a robotic arm" loading="lazy" />
@@ -194,29 +198,32 @@
 
     <section class="py-5">
       <div class="container py-2">
-        <div class="text-center mb-4">
+        <div class="text-center mb-4" data-reveal>
           <span class="section-kicker">Simple Process</span>
           <h2 class="h3 fw-bold mb-2" style="color: var(--usj-navy);">How It Works</h2>
           <p class="text-muted small mb-0">Transparent reservation workflow for university practicals and research</p>
         </div>
 
-        <div class="row g-3 g-md-4">
-          <div class="col-md-4">
-            <div class="landing-step-card">
+        <div class="row g-3 g-md-4 how-steps-grid position-relative" id="howStepsGrid">
+          <div class="how-steps-track d-none d-md-block" aria-hidden="true">
+            <div class="how-steps-progress" id="howStepsProgress"></div>
+          </div>
+          <div class="col-md-4" data-reveal data-reveal-delay="0">
+            <div class="landing-step-card is-active-step" data-step-index="0">
               <div class="step-number">1</div>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Browse Resources</h3>
               <p class="text-muted small mb-0">Search laboratories by department and status, or inspect equipment stock levels, locations, and condition.</p>
             </div>
           </div>
-          <div class="col-md-4">
-            <div class="landing-step-card">
+          <div class="col-md-4" data-reveal data-reveal-delay="120">
+            <div class="landing-step-card" data-step-index="1">
               <div class="step-number">2</div>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Submit Booking Request</h3>
               <p class="text-muted small mb-0">Select your desired time slot or borrowing period with real-time conflict and stock availability checks.</p>
             </div>
           </div>
-          <div class="col-md-4">
-            <div class="landing-step-card">
+          <div class="col-md-4" data-reveal data-reveal-delay="240">
+            <div class="landing-step-card" data-step-index="2">
               <div class="step-number">3</div>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Track Approval &amp; Returns</h3>
               <p class="text-muted small mb-0">Administrators review and approve or reject requests with clear reasons, and record equipment returns.</p>
@@ -228,26 +235,26 @@
 
     <section class="py-5 bg-white border-top border-bottom">
       <div class="container py-2">
-        <div class="text-center mb-4">
+        <div class="text-center mb-4" data-reveal>
           <span class="section-kicker">Role-Based Access</span>
           <h2 class="h3 fw-bold mb-0" style="color: var(--usj-navy);">Built for Every University Role</h2>
         </div>
         <div class="row g-3 g-md-4">
-          <div class="col-md-4">
+          <div class="col-md-4" data-reveal data-reveal-delay="0">
             <div class="role-card role-card-student">
               <span class="role-badge role-badge-student mb-3"><i class="bi bi-mortarboard"></i>Students</span>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Quick Self-Service</h3>
               <p class="text-muted small mb-0">Self-register online, explore available laboratories and equipment, submit borrowing requests, and track booking status from anywhere.</p>
             </div>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-4" data-reveal data-reveal-delay="120">
             <div class="role-card role-card-lecturer">
               <span class="role-badge role-badge-lecturer mb-3"><i class="bi bi-person-badge"></i>Lecturers</span>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Academic Scheduling</h3>
               <p class="text-muted small mb-0">Schedule laboratory sessions, request instructional equipment, and manage academic reservations from a dedicated portal.</p>
             </div>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-4" data-reveal data-reveal-delay="240">
             <div class="role-card role-card-admin">
               <span class="role-badge role-badge-admin mb-3"><i class="bi bi-shield-lock"></i>Administrators</span>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Centralized Control</h3>
@@ -260,7 +267,7 @@
 
     <section class="py-5">
       <div class="container">
-        <div class="landing-cta-banner">
+        <div class="landing-cta-banner" data-reveal>
           <div class="row align-items-center g-4">
             <div class="col-lg-8">
               <h2 class="h3 fw-bold mb-2">Ready to reserve a lab or equipment?</h2>
