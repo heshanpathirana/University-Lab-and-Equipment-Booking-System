@@ -354,6 +354,31 @@ body {
   background: rgba(255, 255, 255, 0.16);
 }
 
+.live-indicator-dot {
+  display: inline-block;
+  color: #a7f3d0;
+  animation: liveBlink 1.4s ease-in-out infinite;
+}
+
+@keyframes liveBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    text-shadow: 0 0 6px rgba(167, 243, 208, 0.85);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.85);
+    text-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-indicator-dot {
+    animation: none;
+  }
+}
+
 /* ---------- Landing Showcase Cards ---------- */
 .section-kicker {
   display: inline-block;
