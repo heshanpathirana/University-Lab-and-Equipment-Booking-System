@@ -69,14 +69,14 @@ document.addEventListener('DOMContentLoaded', async () => {
               ? `${window.USJUI.formatDate(b.start_date)} · ${window.USJUI.formatTime(b.start_time)}`
               : `From ${window.USJUI.formatDate(b.start_date)} · Qty ${window.USJUI.escapeHtml(b.quantity)}`;
             return `
-              <div class="d-flex align-items-center justify-content-between gap-3 py-2 border-bottom">
-                <div class="d-flex align-items-center gap-2 min-w-0">
+              <div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom">
+                <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1 overflow-hidden">
                   <span class="stat-icon stat-icon-teal" style="width: 36px; height: 36px; font-size: 1rem;">
                     <i class="bi ${icon}"></i>
                   </span>
-                  <div class="min-w-0">
+                  <div class="min-w-0 flex-grow-1 overflow-hidden">
                     <div class="fw-semibold small text-truncate">${window.USJUI.escapeHtml(b.resource_name)}</div>
-                    <div class="text-muted" style="font-size: 0.78rem;">${meta}</div>
+                    <div class="text-muted text-truncate" style="font-size: 0.78rem;">${meta}</div>
                   </div>
                 </div>
                 ${window.USJUI.renderStatusBadge(b.status)}
@@ -96,8 +96,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         labsContainer.innerHTML = data.recent_labs
           .map(
             (lab) => `
-              <a href="/${role}/lab-details.html?id=${lab.lab_id}" class="d-flex align-items-center justify-content-between gap-3 py-2 border-bottom text-decoration-none text-dark">
-                <div class="min-w-0">
+              <a href="/${role}/lab-details.html?id=${lab.lab_id}" class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom text-decoration-none text-dark">
+                <div class="min-w-0 flex-grow-1 overflow-hidden">
                   <div class="fw-semibold small text-truncate">${window.USJUI.escapeHtml(lab.lab_name)}</div>
                   <div class="text-muted text-truncate" style="font-size: 0.78rem;">
                     ${window.USJUI.escapeHtml(lab.department)} &middot; Capacity ${window.USJUI.escapeHtml(lab.capacity)}
@@ -120,8 +120,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         eqContainer.innerHTML = data.available_equipment
           .map(
             (eq) => `
-              <a href="/${role}/equipment-details.html?id=${eq.equipment_id}" class="d-flex align-items-center justify-content-between gap-3 py-2 border-bottom text-decoration-none text-dark">
-                <div class="min-w-0">
+              <a href="/${role}/equipment-details.html?id=${eq.equipment_id}" class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom text-decoration-none text-dark">
+                <div class="min-w-0 flex-grow-1 overflow-hidden">
                   <div class="fw-semibold small text-truncate">${window.USJUI.escapeHtml(eq.equipment_name)}</div>
                   <div class="text-muted text-truncate" style="font-size: 0.78rem;">
                     ${window.USJUI.escapeHtml(eq.category)} &middot; ${window.USJUI.escapeHtml(eq.available_quantity)}/${window.USJUI.escapeHtml(eq.total_quantity)} available

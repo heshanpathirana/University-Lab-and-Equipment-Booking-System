@@ -16,6 +16,7 @@ function createSessionMiddleware() {
     resave: false,
     saveUninitialized: false,
     rolling: true,
+    proxy: isProduction,
     cookie: {
       httpOnly: true,
       sameSite: 'lax',

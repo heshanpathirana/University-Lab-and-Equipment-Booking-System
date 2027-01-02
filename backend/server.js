@@ -26,6 +26,11 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const FRONTEND_DIR = path.resolve(__dirname, '../frontend');
 
+// Trust the first reverse proxy (Railway / Render / Nginx) so HTTPS secure cookies work in production
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // Security headers (configured to allow Bootstrap 5 CDN and Google Fonts)
 app.use(
   helmet({
@@ -115,7 +120,7 @@ app.use(errorHandler);
 let server;
 
 async function startServer() {
-  server = app.listen(PORT, () => {
+  server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on http://localhost:${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
   });
