@@ -251,9 +251,182 @@ body {
 
 /* ---------- Hero (Entry Page) ---------- */
 .hero-section {
+  position: relative;
   background-color: var(--usj-navy);
+  background-image:
+    linear-gradient(120deg, rgba(16, 36, 56, 0.92) 0%, rgba(23, 50, 77, 0.84) 55%, rgba(42, 127, 128, 0.72) 100%),
+    url('/assets/hero-lab.jpg');
+  background-size: cover;
+  background-position: center;
   color: #fff;
-  padding: 4rem 0;
+  padding: 5.5rem 0 4.75rem;
+  overflow: hidden;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+}
+
+.hero-stats-panel {
+  background: rgba(16, 36, 56, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 1.75rem;
+  box-shadow: 0 20px 45px rgba(8, 20, 32, 0.35);
+}
+
+.hero-stat-tile {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 1.1rem 0.75rem;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-stat-tile:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- Landing Showcase Cards ---------- */
+.section-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--usj-teal);
+  margin-bottom: 0.4rem;
+}
+
+.facility-card {
+  background: var(--usj-surface);
+  border: 1px solid var(--usj-border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-shadow: 0 4px 18px rgba(23, 50, 77, 0.06);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.facility-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 32px rgba(23, 50, 77, 0.13);
+}
+
+.facility-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: #dce6ef;
+}
+
+.facility-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.facility-card:hover .facility-card-media img {
+  transform: scale(1.06);
+}
+
+.facility-badge {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(16, 36, 56, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.facility-card-body {
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.facility-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 6px;
+  background-color: #eef4f8;
+  color: var(--usj-navy);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.landing-step-card {
+  background: var(--usj-surface);
+  border: 1px solid var(--usj-border);
+  border-radius: 14px;
+  padding: 1.65rem;
+  height: 100%;
+  box-shadow: 0 2px 12px rgba(23, 50, 77, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.landing-step-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px rgba(23, 50, 77, 0.09);
+}
+
+.role-card {
+  background: var(--usj-surface);
+  border: 1px solid var(--usj-border);
+  border-top: 3px solid var(--usj-navy);
+  border-radius: 14px;
+  padding: 1.65rem;
+  height: 100%;
+  box-shadow: 0 2px 12px rgba(23, 50, 77, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.role-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(23, 50, 77, 0.09);
+}
+
+.role-card-student { border-top-color: var(--usj-blue); }
+.role-card-lecturer { border-top-color: var(--usj-teal); }
+.role-card-admin { border-top-color: var(--usj-navy); }
+
+.landing-cta-banner {
+  position: relative;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(42, 127, 128, 0.42), transparent 48%),
+    linear-gradient(135deg, var(--usj-navy-dark) 0%, var(--usj-navy) 65%, var(--usj-blue) 100%);
+  color: #fff;
+  padding: 3rem 2.25rem;
+  box-shadow: 0 14px 36px rgba(16, 36, 56, 0.16);
+  overflow: hidden;
 }
 
 .surface-card {

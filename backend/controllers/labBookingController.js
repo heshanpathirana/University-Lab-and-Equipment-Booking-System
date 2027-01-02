@@ -121,10 +121,10 @@ async function cancelMyLabBooking(req, res, next) {
         message: 'You can only cancel your own booking requests.',
       });
     }
-    if (existing.status !== 'pending') {
+    if (!['pending', 'approved'].includes(existing.status)) {
       return res.status(400).json({
         success: false,
-        message: `Only pending requests can be cancelled (current status: ${existing.status}).`,
+        message: `Only pending or approved bookings can be cancelled (current status: ${existing.status}).`,
       });
     }
 

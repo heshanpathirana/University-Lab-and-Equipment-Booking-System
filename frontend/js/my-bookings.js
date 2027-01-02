@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <td>${window.USJUI.renderStatusBadge(b.status)}</td>
             <td class="text-end">
               ${
-                b.status === 'pending'
+                b.status === 'pending' || b.status === 'approved'
                   ? `<button type="button" class="btn btn-sm btn-outline-danger" data-cancel-lab="${b.booking_id}">Cancel</button>`
                   : '<span class="small text-muted">—</span>'
               }

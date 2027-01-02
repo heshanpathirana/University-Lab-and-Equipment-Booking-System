@@ -74,7 +74,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                       <i class="bi bi-x-lg"></i>
                     </button>
                   `
-                  : ''
+                  : b.status === 'approved'
+                    ? `
+                      <button type="button" class="btn btn-sm btn-outline-danger" data-cancel-id="${b.booking_id}" title="Cancel approved booking">
+                        Cancel
+                      </button>
+                    `
+                    : ''
               }
             </td>
           </tr>
@@ -124,6 +130,20 @@ document.addEventListener('DOMContentLoaded', async () => {
           rejectReasonInput.value = '';
           window.USJAuth.clearAlert('rejectModalAlert');
           rejectModal.show();
+        });
+      });
+
+      tableBody.querySelectorAll('[data-cancel-id]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const res = await window.USJApi.patch(`/api/lab-bookings/${encodeURIComponent(btn.dataset.cancelId)}/cancel`);
+            window.USJAuth.showAlert('pageAlert', res.message || 'Approved booking cancelled.', 'success');
+            await loadBookings(currentPage);
+          } catch (err) {
+            window.USJAuth.showAlert('pageAlert', err.message || 'Failed to cancel booking.', 'danger');
+            btn.disabled = false;
+          }
         });
       });
 

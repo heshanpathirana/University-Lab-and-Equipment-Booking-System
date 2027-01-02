@@ -152,7 +152,7 @@ async function cancelLabBooking(bookingId, userId) {
   const [result] = await query(
     `UPDATE lab_bookings
      SET status = 'cancelled'
-     WHERE booking_id = ? AND user_id = ? AND status = 'pending'`,
+     WHERE booking_id = ? AND user_id = ? AND status IN ('pending', 'approved')`,
     [bookingId, userId]
   );
   if (result.affectedRows === 0) return null;

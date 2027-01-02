@@ -46,55 +46,65 @@
   <main class="flex-grow-1">
     <section class="hero-section">
       <div class="container">
-        <div class="row align-items-center g-4">
+        <div class="row align-items-center g-4 g-lg-5">
           <div class="col-lg-7">
-            <span class="badge bg-white bg-opacity-10 text-white fw-medium px-3 py-2 mb-3">
+            <span class="hero-eyebrow mb-3">
+              <i class="bi bi-mortarboard-fill"></i>
               University of Sri Jayewardenepura, Sri Lanka
             </span>
-            <h1 class="display-6 fw-bold mb-3">
+            <h1 class="display-5 fw-bold mb-3 lh-sm">
               University Lab &amp; Equipment Booking Management System
             </h1>
-            <p class="lead text-white-50 mb-4 fs-6">
-              A centralized, role-based platform to discover laboratories, inspect available equipment, submit reservation requests, and track approvals across desktop and mobile devices.
+            <p class="lead text-white-50 mb-4 fs-6" style="max-width: 580px;">
+              A centralized, role-based platform to discover modern laboratories, inspect available equipment, submit reservation requests, and track approvals across desktop and mobile devices.
             </p>
-            <div class="d-flex flex-column flex-sm-row gap-2">
-              <a href="/login.html" class="btn btn-light fw-semibold px-4 py-2">
+            <div class="d-flex flex-column flex-sm-row gap-2 align-items-sm-center">
+              <a href="/login.html" class="btn btn-light fw-semibold px-4 py-2 shadow-sm">
                 <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal
               </a>
               <a href="/register.html" class="btn btn-outline-light fw-medium px-4 py-2">
                 <i class="bi bi-person-plus me-2"></i>Student Registration
               </a>
-              <a href="/about.html" class="btn btn-link text-white text-decoration-none px-3 py-2">
-                Learn more <i class="bi bi-arrow-right ms-1"></i>
+              <a href="#facilities" class="btn btn-link text-white text-decoration-none px-3 py-2">
+                Explore labs <i class="bi bi-arrow-down-short ms-1"></i>
               </a>
             </div>
           </div>
 
           <div class="col-lg-5">
-            <div class="bg-white bg-opacity-10 rounded-3 p-4 border border-white border-opacity-10">
-              <h2 class="h6 fw-semibold mb-3 text-white">Live Resource Overview</h2>
+            <div class="hero-stats-panel">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 fw-semibold mb-0 text-white">Live Resource Overview</h2>
+                <span class="badge bg-success bg-opacity-75 rounded-pill px-2 py-1 fw-medium" style="font-size: 0.7rem;">
+                  <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem; vertical-align: middle;"></i>Live
+                </span>
+              </div>
               <div class="row g-3 text-center">
                 <div class="col-6">
-                  <div class="bg-white bg-opacity-10 rounded-3 p-3">
-                    <div class="fs-3 fw-bold text-white" id="statAvailableLabs">—</div>
+                  <div class="hero-stat-tile">
+                    <i class="bi bi-building text-info fs-5 mb-1 d-block"></i>
+                    <div class="fs-3 fw-bold text-white lh-sm" id="statAvailableLabs">—</div>
                     <div class="small text-white-50">Available Labs</div>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="bg-white bg-opacity-10 rounded-3 p-3">
-                    <div class="fs-3 fw-bold text-white" id="statDepartments">—</div>
+                  <div class="hero-stat-tile">
+                    <i class="bi bi-diagram-3 text-info fs-5 mb-1 d-block"></i>
+                    <div class="fs-3 fw-bold text-white lh-sm" id="statDepartments">—</div>
                     <div class="small text-white-50">Departments</div>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="bg-white bg-opacity-10 rounded-3 p-3">
-                    <div class="fs-3 fw-bold text-white" id="statEquipmentTypes">—</div>
+                  <div class="hero-stat-tile">
+                    <i class="bi bi-cpu text-info fs-5 mb-1 d-block"></i>
+                    <div class="fs-3 fw-bold text-white lh-sm" id="statEquipmentTypes">—</div>
                     <div class="small text-white-50">Equipment Types</div>
                   </div>
                 </div>
                 <div class="col-6">
-                  <div class="bg-white bg-opacity-10 rounded-3 p-3">
-                    <div class="fs-3 fw-bold text-white" id="statEquipmentUnits">—</div>
+                  <div class="hero-stat-tile">
+                    <i class="bi bi-boxes text-info fs-5 mb-1 d-block"></i>
+                    <div class="fs-3 fw-bold text-white lh-sm" id="statEquipmentUnits">—</div>
                     <div class="small text-white-50">Total Units</div>
                   </div>
                 </div>
@@ -108,30 +118,105 @@
       </div>
     </section>
 
+    <section id="facilities" class="py-5 bg-white border-bottom">
+      <div class="container py-2">
+        <div class="text-center mb-5">
+          <span class="section-kicker">Campus Facilities</span>
+          <h2 class="h3 fw-bold mb-2" style="color: var(--usj-navy);">Explore Our Laboratories</h2>
+          <p class="text-muted small mb-0 mx-auto" style="max-width: 560px;">
+            Equipped for undergraduate practicals, postgraduate research, and interdisciplinary innovation across departments.
+          </p>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-4">
+            <div class="facility-card">
+              <div class="facility-card-media">
+                <img src="/assets/lab-computing.jpg" alt="Modern university computing and data science laboratory with dual-monitor workstations" loading="lazy" />
+                <span class="facility-badge"><i class="bi bi-pc-display"></i> Computing</span>
+              </div>
+              <div class="facility-card-body">
+                <h3 class="h5 fw-bold mb-2" style="color: var(--usj-navy);">Computing &amp; AI Labs</h3>
+                <p class="text-muted small mb-3 flex-grow-1">
+                  High-performance dual-monitor workstations configured for software engineering, data science, networking, and simulation sessions.
+                </p>
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="facility-tag">Workstations</span>
+                  <span class="facility-tag">Networking</span>
+                  <span class="facility-tag">AI &amp; ML</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="facility-card">
+              <div class="facility-card-media">
+                <img src="/assets/lab-chemistry.jpg" alt="Clean university chemistry and life sciences laboratory with glassware, microscopes, and fume hoods" loading="lazy" />
+                <span class="facility-badge"><i class="bi bi-flask"></i> Sciences</span>
+              </div>
+              <div class="facility-card-body">
+                <h3 class="h5 fw-bold mb-2" style="color: var(--usj-navy);">Chemistry &amp; Life Sciences</h3>
+                <p class="text-muted small mb-3 flex-grow-1">
+                  Spotless analytical benches outfitted with precision microscopes, glassware kits, spectrophotometers, and modern fume hoods.
+                </p>
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="facility-tag">Microscopy</span>
+                  <span class="facility-tag">Fume Hoods</span>
+                  <span class="facility-tag">Research</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6 col-lg-4 mx-md-auto mx-lg-0">
+            <div class="facility-card">
+              <div class="facility-card-media">
+                <img src="/assets/lab-engineering.jpg" alt="University electronics and robotics engineering laboratory with oscilloscopes, circuits, and a robotic arm" loading="lazy" />
+                <span class="facility-badge"><i class="bi bi-motherboard"></i> Engineering</span>
+              </div>
+              <div class="facility-card-body">
+                <h3 class="h5 fw-bold mb-2" style="color: var(--usj-navy);">Electronics &amp; Robotics</h3>
+                <p class="text-muted small mb-3 flex-grow-1">
+                  Dedicated prototyping benches with digital oscilloscopes, DC power supplies, soldering stations, circuit kits, and robotic arms.
+                </p>
+                <div class="d-flex flex-wrap gap-1">
+                  <span class="facility-tag">Oscilloscopes</span>
+                  <span class="facility-tag">Robotics</span>
+                  <span class="facility-tag">Hardware</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="py-5">
-      <div class="container">
+      <div class="container py-2">
         <div class="text-center mb-4">
-          <h2 class="h4 fw-bold" style="color: var(--usj-navy);">How It Works</h2>
-          <p class="text-muted small mb-0">Simple, transparent reservation workflow for university practicals and research</p>
+          <span class="section-kicker">Simple Process</span>
+          <h2 class="h3 fw-bold mb-2" style="color: var(--usj-navy);">How It Works</h2>
+          <p class="text-muted small mb-0">Transparent reservation workflow for university practicals and research</p>
         </div>
 
         <div class="row g-3 g-md-4">
           <div class="col-md-4">
-            <div class="surface-card p-4 h-100">
+            <div class="landing-step-card">
               <div class="step-number">1</div>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Browse Resources</h3>
               <p class="text-muted small mb-0">Search laboratories by department and status, or inspect equipment stock levels, locations, and condition.</p>
             </div>
           </div>
           <div class="col-md-4">
-            <div class="surface-card p-4 h-100">
+            <div class="landing-step-card">
               <div class="step-number">2</div>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Submit Booking Request</h3>
               <p class="text-muted small mb-0">Select your desired time slot or borrowing period with real-time conflict and stock availability checks.</p>
             </div>
           </div>
           <div class="col-md-4">
-            <div class="surface-card p-4 h-100">
+            <div class="landing-step-card">
               <div class="step-number">3</div>
               <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Track Approval &amp; Returns</h3>
               <p class="text-muted small mb-0">Administrators review and approve or reject requests with clear reasons, and record equipment returns.</p>
@@ -142,27 +227,54 @@
     </section>
 
     <section class="py-5 bg-white border-top border-bottom">
-      <div class="container">
+      <div class="container py-2">
         <div class="text-center mb-4">
-          <h2 class="h4 fw-bold" style="color: var(--usj-navy);">Built for Every University Role</h2>
+          <span class="section-kicker">Role-Based Access</span>
+          <h2 class="h3 fw-bold mb-0" style="color: var(--usj-navy);">Built for Every University Role</h2>
         </div>
         <div class="row g-3 g-md-4">
           <div class="col-md-4">
-            <div class="p-4 border rounded-3 h-100">
+            <div class="role-card role-card-student">
               <span class="role-badge role-badge-student mb-3"><i class="bi bi-mortarboard"></i>Students</span>
+              <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Quick Self-Service</h3>
               <p class="text-muted small mb-0">Self-register online, explore available laboratories and equipment, submit borrowing requests, and track booking status from anywhere.</p>
             </div>
           </div>
           <div class="col-md-4">
-            <div class="p-4 border rounded-3 h-100">
+            <div class="role-card role-card-lecturer">
               <span class="role-badge role-badge-lecturer mb-3"><i class="bi bi-person-badge"></i>Lecturers</span>
+              <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Academic Scheduling</h3>
               <p class="text-muted small mb-0">Schedule laboratory sessions, request instructional equipment, and manage academic reservations from a dedicated portal.</p>
             </div>
           </div>
           <div class="col-md-4">
-            <div class="p-4 border rounded-3 h-100">
+            <div class="role-card role-card-admin">
               <span class="role-badge role-badge-admin mb-3"><i class="bi bi-shield-lock"></i>Administrators</span>
+              <h3 class="h6 fw-bold mb-2" style="color: var(--usj-navy);">Centralized Control</h3>
               <p class="text-muted small mb-0">Manage user accounts, maintain laboratory and equipment inventories, process booking approvals, and monitor usage reports.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-5">
+      <div class="container">
+        <div class="landing-cta-banner">
+          <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+              <h2 class="h3 fw-bold mb-2">Ready to reserve a lab or equipment?</h2>
+              <p class="text-white-50 mb-0">
+                Sign in with your university account or register as a student to start submitting booking requests today.
+              </p>
+            </div>
+            <div class="col-lg-4 d-flex flex-column flex-sm-row flex-lg-column flex-xl-row gap-2 justify-content-lg-end">
+              <a href="/login.html" class="btn btn-light fw-semibold px-4 py-2 text-nowrap">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+              </a>
+              <a href="/register.html" class="btn btn-outline-light fw-medium px-4 py-2 text-nowrap">
+                Register
+              </a>
             </div>
           </div>
         </div>

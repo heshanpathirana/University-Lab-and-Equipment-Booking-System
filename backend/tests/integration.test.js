@@ -299,7 +299,7 @@ db.query = async (sql, params = []) => {
   }
   if (s.startsWith("UPDATE lab_bookings SET status = 'cancelled'")) {
     const [id, userId] = params;
-    const b = state.labBookings.find((x) => x.booking_id === Number(id) && x.user_id === Number(userId) && x.status === 'pending');
+    const b = state.labBookings.find((x) => x.booking_id === Number(id) && x.user_id === Number(userId) && (x.status === 'pending' || x.status === 'approved'));
     if (b) b.status = 'cancelled';
     return [{ affectedRows: b ? 1 : 0 }, []];
   }
@@ -507,7 +507,8 @@ async function test(name, fn) {
       assert.strictEqual((await req(port, 'PATCH', `/api/admin/lab-bookings/${b2.json.booking.booking_id}/reject`, { rejection_reason: '' }, aCookie)).status, 400);
       assert.strictEqual((await req(port, 'PATCH', `/api/admin/lab-bookings/${b2.json.booking.booking_id}/reject`, { rejection_reason: 'Overlaps Slot 1' }, aCookie)).status, 200);
 
-      // Cannot cancel already-approved booking
+      // Approved lab booking can be cancelled; cancelling again is blocked
+      assert.strictEqual((await req(port, 'PATCH', `/api/lab-bookings/${b1.json.booking.booking_id}/cancel`, null, sCookie)).status, 200);
       assert.strictEqual((await req(port, 'PATCH', `/api/lab-bookings/${b1.json.booking.booking_id}/cancel`, null, sCookie)).status, 400);
     });
 
