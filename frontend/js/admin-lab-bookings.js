@@ -192,5 +192,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadBookings(1);
   });
 
+  const initialStatus = new URLSearchParams(window.location.search).get('status');
+  if (initialStatus && Array.from(statusFilter.options).some((opt) => opt.value === initialStatus)) {
+    statusFilter.value = initialStatus;
+  }
+
   await loadBookings(1);
 });

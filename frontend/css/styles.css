@@ -733,6 +733,25 @@ body {
   box-shadow: 0 8px 20px rgba(23, 50, 77, 0.08);
 }
 
+.stat-card-link {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.stat-card-link:hover {
+  color: inherit;
+  border-color: var(--usj-blue);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(23, 50, 77, 0.12);
+}
+
+.stat-card-link:focus-visible {
+  outline: 2px solid var(--usj-blue);
+  outline-offset: 2px;
+}
+
 .stat-label {
   font-size: 0.8rem;
   font-weight: 500;
