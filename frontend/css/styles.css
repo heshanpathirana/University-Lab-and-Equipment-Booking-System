@@ -73,12 +73,65 @@ body {
   font-weight: 500;
   padding: 0.625rem 1.25rem;
   border-radius: 8px;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
 }
 
-.btn-usj-outline:hover {
+.btn-usj-outline:hover,
+.btn-usj-outline:focus {
   background-color: var(--usj-navy);
   color: #fff;
+}
+
+.btn-usj-outline-teal {
+  border: 1.5px solid var(--usj-teal);
+  color: var(--usj-teal);
+  background-color: rgba(42, 127, 128, 0.06);
+  font-weight: 500;
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.btn-usj-outline-teal:hover,
+.btn-usj-outline-teal:focus {
+  background-color: var(--usj-teal);
+  border-color: var(--usj-teal);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(42, 127, 128, 0.25);
+  transform: translateY(-1px);
+}
+
+.btn-usj-outline-blue {
+  border: 1.5px solid var(--usj-blue);
+  color: var(--usj-blue);
+  background-color: rgba(36, 107, 142, 0.06);
+  font-weight: 500;
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.btn-usj-outline-blue:hover,
+.btn-usj-outline-blue:focus {
+  background-color: var(--usj-blue);
+  border-color: var(--usj-blue);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(36, 107, 142, 0.25);
+  transform: translateY(-1px);
+}
+
+.btn-usj-primary.btn-sm,
+.btn-usj-secondary.btn-sm,
+.btn-usj-outline.btn-sm,
+.btn-usj-outline-teal.btn-sm,
+.btn-usj-outline-blue.btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 /* ---------- Brand Logo Mark ---------- */
